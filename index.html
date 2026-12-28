@@ -9,7 +9,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="theme-color" content="#070b14" />
   <link rel="manifest" href="manifest.json" />
-  <title>XAUUSD Auto Signal & AI Jurnal</title>
+  <title>XAUUSD Auto Signal & AI Jurnal (Pure PA)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
@@ -56,7 +56,7 @@
       <div class="flex items-center gap-2 min-w-0">
         <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0 animate-pulse"></span>
         <div class="min-w-0">
-          <div class="text-sm font-bold tracking-wide text-slate-100 truncate">GOLD XAU AUTO AI</div>
+          <div class="text-sm font-bold tracking-wide text-slate-100 truncate">GOLD XAU · PURE PA AI</div>
           <div id="hdrClock" class="text-[11px] font-mono text-slate-400 tabular-nums">--:--:-- MYT</div>
         </div>
       </div>
@@ -69,15 +69,15 @@
 
   <main class="max-w-lg mx-auto px-3.5 pt-3.5 space-y-4">
 
-    <!-- PAGE 1: LIVE AUTO DASHBOARD (MIRRORING REFERENCE SCREENSHOT) -->
+    <!-- PAGE 1: LIVE AUTO DASHBOARD -->
     <section id="view-live" class="app-view space-y-4">
 
-      <!-- Top Status Pill Card (like screenshot header) -->
+      <!-- Status Summary Card -->
       <div class="panel-slate rounded-2xl p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-sky-500/50 bg-sky-500/10 text-sky-300 text-xs font-semibold">
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 text-[11px] font-semibold">
             <span>⚡</span>
-            <span>AUTO 100% · LOT 0.01</span>
+            <span>TANPA EMA · PURE PRICE ACTION</span>
           </div>
           <button id="dstBtn" type="button" class="text-[11px] px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-900 text-slate-300 font-medium">
             Winter (GMT/EST)
@@ -86,7 +86,9 @@
         <div class="text-xs text-slate-300 flex flex-wrap items-center gap-x-2 gap-y-0.5">
           <span>Aktif: <strong id="activeCountTxt" class="text-amber-400">0/2 Signal</strong></span>
           <span class="text-slate-600">•</span>
-          <span>Imbasan terakhir: <span id="lastScanTxt" class="font-mono text-slate-200">—</span></span>
+          <span>Sesi: <strong id="activeSessionTxt" class="text-sky-300">—</strong></span>
+          <span class="text-slate-600">•</span>
+          <span id="lastScanTxt" class="font-mono text-slate-200">—</span>
         </div>
         <div id="globalScanNote" class="text-[11px] text-slate-400 leading-snug">
           Mengambil candle M5, M15, H1 &amp; harga live XAU/USD secara automatik...
@@ -102,14 +104,14 @@
         <div id="activeTradesList" class="space-y-2.5"></div>
       </div>
 
-      <!-- CARD 1: BAHAGIAN 1 - GOLD XAU TEKNIK PADU (AUTO PICK 1 BEST TF) -->
+      <!-- CARD 1: BAHAGIAN 1 - GOLD XAU TEKNIK PADU (PURE PA, AUTO PICK 1 BEST TF) -->
       <div class="panel-gold rounded-2xl p-3.5 space-y-3">
         <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-800/80">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0"></span>
             <div>
               <div class="text-sm font-extrabold tracking-wide text-amber-400 uppercase leading-tight">GOLD XAU · TEKNIK PADU</div>
-              <div class="text-[11px] text-slate-400 mt-0.5">1A Sweep+MSS+FVG • 1B EMA 21/50</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">1A Sweep+MSS+FVG • 1B RBS/SBR/SND/TL</div>
             </div>
           </div>
           <div class="text-right font-mono text-[11px] text-slate-300 shrink-0 leading-tight">
@@ -118,23 +120,21 @@
           </div>
         </div>
 
-        <div id="tfSlotsContainer" class="space-y-2.5">
-          <!-- Populated automatically for M5, M15, H1 -->
-        </div>
+        <div id="tfSlotsContainer" class="space-y-2.5"></div>
 
         <div class="text-[11px] text-slate-400 bg-slate-900/60 border border-slate-800/80 rounded-xl px-3 py-2 leading-snug">
-          <strong class="text-amber-300">Auto-Pilih Terbaik:</strong> Jika M5, M15 &amp; H1 semua ada setup, app hanya pilih <strong>1 timeframe skor tertinggi</strong> masuk ke dashboard &amp; jurnal.
+          <strong class="text-amber-300">Auto-Pilih 1 Terbaik:</strong> Sistem imbas <strong>Sweep/MSS/FVG, SNR (RBS/SBR), SND Fresh Zone &amp; Trendline Break+Retest</strong> pada M5, M15 &amp; H1 — hanya <strong>1 timeframe skor tertinggi</strong> dibuka.
         </div>
       </div>
 
-      <!-- CARD 2: BAHAGIAN 2 - BREAKOUT ASIA (CAN RUN CONCURRENTLY WITH BHG 1) -->
+      <!-- CARD 2: BAHAGIAN 2 - BREAKOUT ASIA (CONCURRENT SLOT #2) -->
       <div class="panel-cyan rounded-2xl p-3.5 space-y-3">
         <div class="flex items-start justify-between gap-2 pb-2 border-b border-slate-800/80">
           <div class="flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-sky-400 shrink-0"></span>
             <div>
               <div class="text-sm font-extrabold tracking-wide text-sky-400 uppercase leading-tight">BREAKOUT ASIA · AUTO</div>
-              <div id="asiaWindowLbl" class="text-[11px] text-slate-400 mt-0.5">Tunggu waktu 15:00–23:59 MYT</div>
+              <div id="asiaWindowLbl" class="text-[11px] text-slate-400 mt-0.5">Window breakout: 15:00–23:59 MYT</div>
             </div>
           </div>
           <div class="text-right font-mono text-[11px] text-slate-300 shrink-0 leading-tight">
@@ -168,7 +168,7 @@
 
     </section>
 
-    <!-- PAGE 2: AUTO JURNAL & AI LEARNING -->
+    <!-- PAGE 2: AUTO JURNAL & MULTI-DIMENSIONAL AI LEARNING -->
     <section id="view-journal" class="app-view hidden space-y-4">
       <div class="grid grid-cols-3 gap-2">
         <div class="panel-slate rounded-xl p-3 text-center">
@@ -185,16 +185,30 @@
         </div>
       </div>
 
-      <!-- AI Learning Insights -->
-      <div class="panel-gold rounded-2xl p-3.5 space-y-2.5">
+      <!-- AI Multi-Factor Learning Panel -->
+      <div class="panel-gold rounded-2xl p-3.5 space-y-3">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-amber-400 uppercase tracking-wide">🧠 Pembelajaran AI (Adaptif)</span>
-          <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Auto-Weight</span>
+          <span class="text-xs font-extrabold text-amber-400 uppercase tracking-wide">🧠 Pembelajaran AI (Semua Faktor)</span>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30">Auto-Adapt</span>
         </div>
         <p class="text-[11px] text-slate-400 leading-relaxed">
-          Setiap trade yang kena TP / SL / BE digunakan untuk mengira semula skor keyakinan setiap teknik &amp; timeframe (<em>+15 hingga -15 mata</em>) supaya setup yang paling untung diberi keutamaan.
+          AI belajar daripada <strong>Teknik/Pattern</strong>, <strong>Timeframe</strong>, <strong>Sesi MYT</strong>, dan <strong>Penjajaran Struktur (With vs Counter)</strong>. Setup berprestasi rendah (≥4 trade, WR &lt; 35%) akan <strong>ditapis automatik</strong>.
         </p>
-        <div id="aiStatsGrid" class="space-y-1.5 text-xs"></div>
+
+        <div class="space-y-2">
+          <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">1. Prestasi Teknik &amp; Pattern</div>
+          <div id="aiTechGrid" class="space-y-1.5 text-xs"></div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-slate-800/80">
+          <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">2. Prestasi Sesi / Waktu MYT</div>
+          <div id="aiSessionGrid" class="grid grid-cols-2 gap-1.5 text-xs"></div>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-slate-800/80">
+          <div class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">3. Struktur (HH/HL vs LH/LL)</div>
+          <div id="aiAlignGrid" class="grid grid-cols-2 gap-1.5 text-xs"></div>
+        </div>
       </div>
 
       <!-- Equity Curve -->
@@ -228,13 +242,15 @@
     <!-- PAGE 3: PANDUAN / WAKTU -->
     <section id="view-info" class="app-view hidden space-y-4">
       <div class="panel-slate rounded-2xl p-4 space-y-2.5">
-        <h2 class="text-sm font-bold text-amber-400">Anda Tak Perlu Tekan Apa-Apa!</h2>
-        <ol class="text-xs text-slate-300 space-y-1.5 list-decimal list-inside leading-relaxed">
-          <li>Buka sahaja app ini — sistem terus tarik <strong>harga live XAU/USD</strong> (setiap 10 saat) dan <strong>candle M5, M15, H1</strong> (setiap 60 saat).</li>
-          <li><strong>Bahagian 1 (Teknik Padu):</strong> App imbas <strong>1A (Sweep + MSS + FVG)</strong> &amp; <strong>1B (EMA 21/50 Pullback)</strong> di M5/M15/H1. Jika banyak TF keluar signal serentak, app cuma pilih <strong>1 yang paling tinggi skornya</strong>.</li>
-          <li><strong>Bahagian 2 (Breakout Asia):</strong> App auto-tanda <strong>Asian High/Low (08:00–15:00 MYT)</strong>. Bila waktu London/NY breakout bersih berlaku, signal ke-2 keluar (<em>SL \$8 / TP \$10 / \$15 / \$20</em>). Jadi maksimum <strong>2 entry aktif serentak</strong>.</li>
-          <li><strong>Auto-Track ke Jurnal:</strong> Bila signal muncul, ia terus masuk Jurnal sebagai <strong>OPEN</strong>. Bila cecah <strong>TP1</strong> → SL auto-tarik ke <strong>BE</strong>. Bila cecah <strong>TP2</strong> → SL auto-kunci di <strong>TP1</strong>. Bila kena <strong>TP3 / SL / BE</strong> → auto-tutup &amp; AI terus belajar!</li>
-        </ol>
+        <h2 class="text-sm font-bold text-amber-400">Enjin Pure Price Action (Zero EMA Lag)</h2>
+        <ul class="text-xs text-slate-300 space-y-1.5 list-disc list-inside leading-relaxed">
+          <li><strong>Filter Arah Tanpa Lag:</strong> Guna struktur pasaran sebenar (<code>HH/HL</code> = Bullish, <code>LH/LL</code> = Bearish). Tiada lagi EMA lambat!</li>
+          <li><strong>1A · Sweep + MSS + FVG:</strong> Cucuk swing High/Low → tutup balik dalam → displacement FVG.</li>
+          <li><strong>1B · RBS / SBR (SNR Flip):</strong> Body candle pecah Resistance/Support → retest &amp; reject tepat di paras pecah.</li>
+          <li><strong>1B · SND (Fresh Zone):</strong> Candle momentum besar tinggal zon Supply/Demand segar → sentuh &amp; reject.</li>
+          <li><strong>1B · Trendline Break &amp; Retest:</strong> Pecah garisan trend 2 pivot utama (body close) → retest semula.</li>
+          <li><strong>Bahagian 2 · Breakout Asia:</strong> Auto-tanda 08:00–15:00 MYT. Boleh aktif serentak (<strong>2/2 Signal</strong>) dengan <strong>SL \$8 / TP \$10 / \$15 / \$20</strong>.</li>
+        </ul>
       </div>
 
       <div class="panel-slate rounded-2xl p-4 space-y-2">
@@ -243,19 +259,19 @@
       </div>
 
       <div class="panel-slate rounded-2xl p-4 space-y-2">
-        <h3 class="text-xs font-bold text-slate-300 uppercase">Nota Teknikal &amp; Ujian</h3>
+        <h3 class="text-xs font-bold text-slate-300 uppercase">Nota Data &amp; Ujian</h3>
         <p class="text-[11px] text-slate-400 leading-relaxed">
-          Harga spot live diambil daripada <code>gold-api.com</code> dan candle M5/M15/H1 diambil daripada proksi emas 1:1 <code>PAXG-USD</code> (dinormalkan automatik mengikut beza harga spot XAU/USD). Penjejakan TP/SL berjalan selagi app dibuka atau sebaik sahaja anda buka semula app di telefon.
+          Harga spot live diambil daripada <code>gold-api.com</code> setiap 10 saat; candle M5/M15/H1 diambil daripada proksi emas 1:1 <code>PAXG-USD</code> dan dinormalkan automatik mengikut beza harga spot XAU/USD.
         </p>
         <button id="simTestBtn" type="button" class="w-full py-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 text-amber-300 text-xs font-semibold">
-          Uji 1 Signal Simulasi (Test Paparan &amp; Jurnal)
+          Uji 1 Signal Simulasi (RBS Break &amp; Retest)
         </button>
       </div>
     </section>
 
   </main>
 
-  <!-- Fixed Bottom App Nav -->
+  <!-- Fixed Bottom Nav -->
   <nav class="fixed bottom-0 left-0 right-0 z-30 bg-[#070b14]/95 backdrop-blur border-t border-slate-800 safe-bottom">
     <div class="max-w-lg mx-auto grid grid-cols-3 gap-1 px-3 pt-2">
       <button data-view="live" class="v-btn flex flex-col items-center py-1.5 rounded-xl text-xs font-semibold gap-0.5">
@@ -278,11 +294,10 @@
     let spotPrice = null;
     let candles = { M5: [], M15: [], H1: [] };
     let basisOffset = 0;
-    let asiaRange = { hi: null, lo: null, rng: 0, ready: false };
+    let asiaRange = { hi: null, lo: null, rng: 0, ready: false, bars: 0 };
     let journal = [];
     let tfEval = { M5: null, M15: null, H1: null };
     let bestPaduTF = null;
-    let lastScanTime = '—';
 
     try { journal = JSON.parse(localStorage.getItem(JOURNAL_KEY) || '[]'); } catch { journal = []; }
     try {
@@ -297,7 +312,7 @@
         { name: 'London Breakout / Judas', time: '15:00 – 17:30', note: 'Breakout Asia aktif (SL \$8 / TP \$10+)', c: 'text-emerald-400' },
         { name: 'LBMA AM Fix', time: '18:30 – 19:00', note: 'Volatiliti lelongan fizikal London', c: 'text-amber-400' },
         { name: 'COMEX / NY Open', time: '21:20 – 22:30', note: 'Puncak volatiliti harian AS', c: 'text-emerald-400' },
-        { name: 'NY Silver Bullet + PM Fix', time: '23:00 – 00:00', note: 'FVG cepat M5/M15', c: 'text-sky-400' }
+        { name: 'NY Silver Bullet + PM Fix', time: '23:00 – 00:00', note: 'FVG & SNR laju M5/M15', c: 'text-sky-400' }
       ],
       summer: [
         { name: 'Rollover (Elak)', time: '05:00 – 06:00', note: 'Spread lebar', c: 'text-rose-400' },
@@ -305,15 +320,23 @@
         { name: 'London Breakout / Judas', time: '14:00 – 16:30', note: 'Breakout Asia aktif (SL \$8 / TP \$10+)', c: 'text-emerald-400' },
         { name: 'LBMA AM Fix', time: '17:30 – 18:00', note: 'Volatiliti lelongan fizikal London', c: 'text-amber-400' },
         { name: 'COMEX / NY Open', time: '20:20 – 21:30', note: 'Puncak volatiliti harian AS', c: 'text-emerald-400' },
-        { name: 'NY Silver Bullet + PM Fix', time: '22:00 – 23:00', note: 'FVG cepat M5/M15', c: 'text-sky-400' }
+        { name: 'NY Silver Bullet + PM Fix', time: '22:00 – 23:00', note: 'FVG & SNR laju M5/M15', c: 'text-sky-400' }
       ]
     };
 
-    function saveJournal() {
-      localStorage.setItem(JOURNAL_KEY, JSON.stringify(journal));
+    function getCurrentSessionTag(dec) {
+      const off = dst === 'winter' ? 0 : -1;
+      if (dec >= 6 + off && dec < 7 + off) return 'Rollover';
+      if (dec >= 8 && dec < 15 + off) return 'Asian';
+      if (dec >= 15 + off && dec < 18 + off) return 'London';
+      if (dec >= 18 + off && dec < 21 + off) return 'LBMA AM';
+      if (dec >= 21 + off && dec < 23 + off) return 'COMEX/NY';
+      if (dec >= 23 + off || dec < 1) return 'NY SB';
+      return 'Off-Peak';
     }
 
-    // Navigation
+    function saveJournal() { localStorage.setItem(JOURNAL_KEY, JSON.stringify(journal)); }
+
     function showView(v) {
       document.querySelectorAll('.app-view').forEach(el => el.classList.add('hidden'));
       document.getElementById('view-' + v).classList.remove('hidden');
@@ -337,7 +360,7 @@
     function getMYTNowParts() {
       const now = new Date();
       const tStr = now.toLocaleTimeString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', hour12: false });
-      const dStr = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' }); // YYYY-MM-DD
+      const dStr = now.toLocaleDateString('en-CA', { timeZone: 'Asia/Kuala_Lumpur' });
       const [h, m, s] = tStr.split(':').map(Number);
       return { now, tStr, dStr, h, m, s, dec: h + m / 60 };
     }
@@ -345,6 +368,7 @@
     function renderClockAndInfo() {
       const { tStr, dec } = getMYTNowParts();
       document.getElementById('hdrClock').textContent = tStr + ' MYT';
+      document.getElementById('activeSessionTxt').textContent = getCurrentSessionTag(dec);
       document.getElementById('dstBtn').textContent = dst === 'winter' ? 'Winter (GMT/EST)' : 'Summer (BST/EDT)';
       const asiaEnd = dst === 'winter' ? 15 : 14;
       document.getElementById('asiaWindowLbl').textContent = `Window breakout: ${asiaEnd}:00–23:59 MYT`;
@@ -367,34 +391,55 @@
       `).join('');
     }
 
-    // Technical Math Helpers
-    function calcEMA(arr, period) {
-      if (arr.length < period) return [];
-      const k = 2 / (period + 1);
-      const out = [];
-      let sum = 0;
-      for (let i = 0; i < period; i++) sum += arr[i];
-      let prev = sum / period;
-      for (let i = 0; i < arr.length; i++) {
-        if (i < period - 1) out.push(null);
-        else if (i === period - 1) out.push(prev);
-        else { prev = arr[i] * k + prev * (1 - k); out.push(prev); }
-      }
-      return out;
-    }
-
-    // AI Learning Adjustment (-15 to +15 based on real closed journal trades)
-    function getAIBonus(key) {
-      const closed = journal.filter(t => t.status === 'CLOSED' && t.aiKey === key);
-      if (closed.length < 2) return { bonus: 0, wr: null, count: closed.length, net: 0 };
+    // --- MULTI-DIMENSIONAL AI LEARNING ENGINE ---
+    function calcGroupStats(predicate) {
+      const closed = journal.filter(t => t.status === 'CLOSED' && predicate(t));
+      if (!closed.length) return { count: 0, wins: 0, wr: null, net: 0, avgMAE: 0, bonus: 0, blocked: false };
       const wins = closed.filter(t => t.pl > 0).length;
       const wr = wins / closed.length;
       const net = closed.reduce((a, b) => a + b.pl, 0);
-      const bonus = Math.max(-15, Math.min(15, Math.round((wr - 0.5) * 30)));
-      return { bonus, wr: Math.round(wr * 100), count: closed.length, net };
+      const avgMAE = closed.reduce((a, b) => a + (b.mae || 0), 0) / closed.length;
+      const bonus = closed.length >= 2 ? Math.max(-15, Math.min(15, Math.round((wr - 0.5) * 30))) : 0;
+      const blocked = closed.length >= 4 && wr < 0.35;
+      return { count: closed.length, wins, wr: Math.round(wr * 100), net, avgMAE, bonus, blocked };
     }
 
-    // Compute Today's Asian Range (08:00 - 15:00 MYT winter / 08:00 - 14:00 MYT summer) from M5 candles
+    function computeTotalAIBonus(techKey, sessionTag, alignTag) {
+      const stTech = calcGroupStats(t => t.techKey === techKey);
+      const stSess = calcGroupStats(t => t.session === sessionTag);
+      const stAlign = calcGroupStats(t => t.align === alignTag);
+      const total = Math.max(-20, Math.min(20, stTech.bonus + Math.round(stSess.bonus * 0.5) + Math.round(stAlign.bonus * 0.5)));
+      return { total, blocked: stTech.blocked };
+    }
+
+    // --- PURE PRICE ACTION HELPERS (ZERO EMA!) ---
+    function findPivots(list, left = 2, right = 2) {
+      const highs = [], lows = [];
+      for (let i = left; i < list.length - right; i++) {
+        let isH = true, isL = true;
+        for (let k = i - left; k <= i + right; k++) {
+          if (k === i) continue;
+          if (list[k].h >= list[i].h) isH = false;
+          if (list[k].l <= list[i].l) isL = false;
+        }
+        if (isH) highs.push({ idx: i, p: list[i].h, t: list[i].t });
+        if (isL) lows.push({ idx: i, p: list[i].l, t: list[i].t });
+      }
+      return { highs, lows };
+    }
+
+    // Zero-lag HTF/LTF market structure bias from last 2 pivot highs & lows
+    function getStructureBias(list) {
+      const { highs, lows } = findPivots(list.slice(-60), 2, 2);
+      if (highs.length < 2 || lows.length < 2) return 'RANGE';
+      const h1 = highs[highs.length - 1].p, h0 = highs[highs.length - 2].p;
+      const l1 = lows[lows.length - 1].p, l0 = lows[lows.length - 2].p;
+      if (h1 > h0 && l1 > l0) return 'BULL';
+      if (h1 < h0 && l1 < l0) return 'BEAR';
+      return 'RANGE';
+    }
+
+    // Compute Asian Range (08:00 - 15:00 MYT winter / 08:00 - 14:00 MYT summer)
     function computeAsiaRange() {
       const m5 = candles.M5;
       if (!m5 || m5.length < 10) return;
@@ -411,7 +456,6 @@
         const lo = Math.min(...asiaCandles.map(c => c.l));
         asiaRange = { hi, lo, rng: hi - lo, ready: true, bars: asiaCandles.length };
       } else {
-        // Fallback: previous 24h recent tightest block if early morning before 08:00 MYT
         const last30 = m5.slice(-30);
         const hi = Math.max(...last30.map(c => c.h));
         const lo = Math.min(...last30.map(c => c.l));
@@ -422,91 +466,155 @@
       document.getElementById('asiaRngVal').textContent = asiaRange.rng ? '\$' + asiaRange.rng.toFixed(1) : '\$--';
     }
 
-    // Analyze one timeframe (M5 / M15 / H1) for 1A (Sweep+MSS+FVG) and 1B (EMA 21/50 Pullback)
+    // --- PURE PRICE ACTION AUTO-SCANNER (M5, M15, H1) ---
     function analyzeTF(tf) {
       const list = candles[tf];
-      if (!list || list.length < 55) {
-        return { tf, ready: false, state: 'wait', reason: `Kumpul candle (${list ? list.length : 0}/55)`, score: 0, dir: null, setup: null };
+      if (!list || list.length < 40) {
+        return { tf, ready: false, state: 'wait', reason: `Kumpul candle (${list ? list.length : 0}/40)`, score: 0 };
       }
       const n = list.length;
       const last = list[n - 1];
       const prev = list[n - 2];
       const prev2 = list[n - 3];
-      const closes = list.map(c => c.c);
-      const ema21 = calcEMA(closes, 21);
-      const ema50 = calcEMA(closes, 50);
-      const e21 = ema21[n - 1], e50 = ema50[n - 1];
+      const priceNow = spotPrice || last.c;
+      const avgBody = list.slice(n - 20).reduce((a, b) => a + Math.abs(b.c - b.o), 0) / 20 || 1.0;
+      const tol = tf === 'H1' ? 2.5 : tf === 'M15' ? 1.8 : 1.2;
 
-      // Recent swing high/low excluding last 3 candles
-      const look = list.slice(n - 23, n - 3);
-      const swHi = Math.max(...look.map(c => c.h));
-      const swLo = Math.min(...look.map(c => c.l));
+      const structBias = getStructureBias(list);
+      const { highs, lows } = findPivots(list.slice(0, n - 1), 2, 2);
+      const sessionTag = getCurrentSessionTag(getMYTNowParts().dec);
+      const found = [];
 
-      // --- 1A: Liquidity Sweep + MSS + FVG ---
-      const bullSweep = (prev.l < swLo || prev2.l < swLo) && prev.c > swLo && last.c > prev.h;
-      const bearSweep = (prev.h > swHi || prev2.h > swHi) && prev.c < swHi && last.c < prev.l;
+      function pushCand(techKey, setupName, dir, baseScore, reason) {
+        const align = (dir === 'BUY' && structBias === 'BULL') || (dir === 'SELL' && structBias === 'BEAR')
+          ? 'WITH' : structBias === 'RANGE' ? 'RANGE' : 'COUNTER';
+        const alignBonus = align === 'WITH' ? 7 : align === 'COUNTER' ? -5 : 0;
+        const ai = computeTotalAIBonus(techKey, sessionTag, align);
+        if (ai.blocked) return; // AI auto-filter weak setups!
+        const score = Math.max(0, Math.min(100, baseScore + alignBonus + ai.total));
+        found.push({
+          tf, ready: true, state: 'signal', dir,
+          setup: setupName, techKey, align, session: sessionTag,
+          score, entry: priceNow, slDist: 6, tp1: 4, tp2: 8, tp3: 12,
+          reason
+        });
+      }
+
+      // 1A: LIQUIDITY SWEEP + MSS + FVG
+      const lookSw = list.slice(n - 22, n - 3);
+      const swHi = Math.max(...lookSw.map(c => c.h));
+      const swLo = Math.min(...lookSw.map(c => c.l));
       const bullFVG = last.l > prev2.h || prev.l > list[n - 4].h;
       const bearFVG = last.h < prev2.l || prev.h < list[n - 4].l;
+      const bullSweep = (prev.l < swLo || prev2.l < swLo) && prev.c > swLo && last.c > prev.h;
+      const bearSweep = (prev.h > swHi || prev2.h > swHi) && prev.c < swHi && last.c < prev.l;
+      if (bullSweep && bullFVG) pushCand('1A_SWEEP', '1A Sweep+MSS+FVG', 'BUY', 80, 'Sweep Low + MSS + FVG');
+      if (bearSweep && bearFVG) pushCand('1A_SWEEP', '1A Sweep+MSS+FVG', 'SELL', 80, 'Sweep High + MSS + FVG');
 
-      let candidate = null;
-      if (bullSweep && (bullFVG || last.c > e21)) {
-        const ai = getAIBonus(`1A:${tf}`);
-        const score = Math.max(0, Math.min(100, 74 + (bullFVG ? 10 : 0) + (last.c > e50 ? 6 : 0) + ai.bonus));
-        candidate = { tf, ready: true, state: 'signal', dir: 'BUY', setup: '1A Sweep+MSS+FVG', aiKey: `1A:${tf}`, score, entry: spotPrice || last.c, slDist: 6, tp1: 4, tp2: 8, tp3: 12, reason: bullFVG ? 'Sweep Low + MSS + FVG' : 'Sweep Low + MSS' };
-      } else if (bearSweep && (bearFVG || last.c < e21)) {
-        const ai = getAIBonus(`1A:${tf}`);
-        const score = Math.max(0, Math.min(100, 74 + (bearFVG ? 10 : 0) + (last.c < e50 ? 6 : 0) + ai.bonus));
-        candidate = { tf, ready: true, state: 'signal', dir: 'SELL', setup: '1A Sweep+MSS+FVG', aiKey: `1A:${tf}`, score, entry: spotPrice || last.c, slDist: 6, tp1: 4, tp2: 8, tp3: 12, reason: bearFVG ? 'Sweep High + MSS + FVG' : 'Sweep High + MSS' };
-      }
-
-      // --- 1B: Trend Pullback EMA 21/50 + Retest Zone ---
-      const uptrend = last.c > e21 && e21 > e50;
-      const downtrend = last.c < e21 && e21 < e50;
-      const bullTouch = prev.l <= e21 * 1.0005 && prev.l >= e50 * 0.9992 && last.c > last.o && last.c > prev.h;
-      const bearTouch = prev.h >= e21 * 0.9995 && prev.h <= e50 * 1.0008 && last.c < last.o && last.c < prev.l;
-
-      if (uptrend && bullTouch) {
-        const ai = getAIBonus(`1B:${tf}`);
-        const score = Math.max(0, Math.min(100, 70 + (bullFVG ? 8 : 0) + (tf === 'M15' ? 6 : tf === 'H1' ? 8 : 0) + ai.bonus));
-        if (!candidate || score > candidate.score) {
-          candidate = { tf, ready: true, state: 'signal', dir: 'BUY', setup: '1B EMA 21/50 Pullback', aiKey: `1B:${tf}`, score, entry: spotPrice || last.c, slDist: 6, tp1: 4, tp2: 8, tp3: 12, reason: 'Trend Naik + Retest EMA21/50' };
+      // 1B-i: SNR BREAK & RETEST (RBS / SBR)
+      const histStart = Math.max(0, n - 30);
+      const histEnd = n - 4;
+      const brokenRes = highs.filter(h => h.idx >= histStart && h.idx < histEnd - 1).slice(-3);
+      for (const r of brokenRes) {
+        const hadBodyBreak = list.slice(r.idx + 1, n - 1).some(c => c.c > r.p + 0.3 && Math.abs(c.c - c.o) >= avgBody * 0.7);
+        const retesting = (prev.l <= r.p + tol && prev.l >= r.p - tol) || (last.l <= r.p + tol && last.l >= r.p - tol);
+        if (hadBodyBreak && retesting && last.c > r.p && last.c > last.o) {
+          pushCand('1B_RBS', '1B RBS (SNR Flip)', 'BUY', 78, `RBS Retest @ ${r.p.toFixed(1)}`);
+          break;
         }
-      } else if (downtrend && bearTouch) {
-        const ai = getAIBonus(`1B:${tf}`);
-        const score = Math.max(0, Math.min(100, 70 + (bearFVG ? 8 : 0) + (tf === 'M15' ? 6 : tf === 'H1' ? 8 : 0) + ai.bonus));
-        if (!candidate || score > candidate.score) {
-          candidate = { tf, ready: true, state: 'signal', dir: 'SELL', setup: '1B EMA 21/50 Pullback', aiKey: `1B:${tf}`, score, entry: spotPrice || last.c, slDist: 6, tp1: 4, tp2: 8, tp3: 12, reason: 'Trend Turun + Retest EMA21/50' };
+      }
+      const brokenSup = lows.filter(l => l.idx >= histStart && l.idx < histEnd - 1).slice(-3);
+      for (const s of brokenSup) {
+        const hadBodyBreak = list.slice(s.idx + 1, n - 1).some(c => c.c < s.p - 0.3 && Math.abs(c.c - c.o) >= avgBody * 0.7);
+        const retesting = (prev.h >= s.p - tol && prev.h <= s.p + tol) || (last.h >= s.p - tol && last.h <= s.p + tol);
+        if (hadBodyBreak && retesting && last.c < s.p && last.c < last.o) {
+          pushCand('1B_SBR', '1B SBR (SNR Flip)', 'SELL', 78, `SBR Retest @ ${s.p.toFixed(1)}`);
+          break;
         }
       }
 
-      if (candidate && candidate.score >= 68) return candidate;
+      // 1B-ii: SND FRESH SUPPLY & DEMAND ZONE
+      for (let i = n - 18; i <= n - 4; i++) {
+        const c = list[i], nxt = list[i + 1];
+        const impulse = Math.abs(nxt.c - nxt.o) >= avgBody * 1.55;
+        if (!impulse) continue;
+        // Fresh Demand: base candle before strong bullish impulse
+        if (nxt.c > nxt.o) {
+          const zHi = Math.max(c.o, c.c), zLo = c.l;
+          const mitigatedBefore = list.slice(i + 2, n - 2).some(x => x.l < zLo);
+          const tapNow = !mitigatedBefore && (prev.l <= zHi + tol * 0.4 && prev.l >= zLo - tol * 0.5) && last.c > last.o && last.c > prev.h;
+          if (tapNow) {
+            pushCand('1B_SND', '1B SND Demand Zone', 'BUY', 77, `Fresh Demand ${zLo.toFixed(1)}–${zHi.toFixed(1)}`);
+            break;
+          }
+        }
+        // Fresh Supply: base candle before strong bearish impulse
+        if (nxt.c < nxt.o) {
+          const zLo = Math.min(c.o, c.c), zHi = c.h;
+          const mitigatedBefore = list.slice(i + 2, n - 2).some(x => x.h > zHi);
+          const tapNow = !mitigatedBefore && (prev.h >= zLo - tol * 0.4 && prev.h <= zHi + tol * 0.5) && last.c < last.o && last.c < prev.l;
+          if (tapNow) {
+            pushCand('1B_SND', '1B SND Supply Zone', 'SELL', 77, `Fresh Supply ${zLo.toFixed(1)}–${zHi.toFixed(1)}`);
+            break;
+          }
+        }
+      }
 
-      const trendTxt = uptrend ? 'Bias BUY (EMA↑)' : downtrend ? 'Bias SELL (EMA↓)' : 'Sideways / Mendatar';
-      return { tf, ready: true, state: 'scan', dir: uptrend ? 'BUY' : downtrend ? 'SELL' : null, score: 0, reason: `${trendTxt} · Tunggu Sweep/Retest` };
+      // 1B-iii: TRENDLINE BREAK & RETEST (2 major pivots)
+      if (highs.length >= 2) {
+        const a = highs[highs.length - 2], b = highs[highs.length - 1];
+        if (b.p < a.p && (b.idx - a.idx) >= 4) { // Descending resistance trendline
+          const slope = (b.p - a.p) / (b.idx - a.idx);
+          const tlPrev = b.p + slope * ((n - 2) - b.idx);
+          const tlLast = b.p + slope * ((n - 1) - b.idx);
+          const broke = prev2.c > (b.p + slope * ((n - 3) - b.idx)) || prev.c > tlPrev;
+          if (broke && prev.l <= tlPrev + tol && last.c > tlLast && last.c > last.o) {
+            pushCand('1B_TL', '1B Trendline Break+Retest', 'BUY', 76, `Pecah TL Turun @ ${tlLast.toFixed(1)}`);
+          }
+        }
+      }
+      if (lows.length >= 2) {
+        const a = lows[lows.length - 2], b = lows[lows.length - 1];
+        if (b.p > a.p && (b.idx - a.idx) >= 4) { // Ascending support trendline
+          const slope = (b.p - a.p) / (b.idx - a.idx);
+          const tlPrev = b.p + slope * ((n - 2) - b.idx);
+          const tlLast = b.p + slope * ((n - 1) - b.idx);
+          const broke = prev2.c < (b.p + slope * ((n - 3) - b.idx)) || prev.c < tlPrev;
+          if (broke && prev.h >= tlPrev - tol && last.c < tlLast && last.c < last.o) {
+            pushCand('1B_TL', '1B Trendline Break+Retest', 'SELL', 76, `Pecah TL Naik @ ${tlLast.toFixed(1)}`);
+          }
+        }
+      }
+
+      if (found.length) {
+        found.sort((a, b) => b.score - a.score);
+        if (found[0].score >= 68) return found[0];
+      }
+
+      const biasLbl = structBias === 'BULL' ? 'Struktur HH/HL ↑' : structBias === 'BEAR' ? 'Struktur LH/LL ↓' : 'Struktur Range';
+      return { tf, ready: true, state: 'scan', dir: structBias === 'BULL' ? 'BUY' : structBias === 'BEAR' ? 'SELL' : null, score: 0, reason: `${biasLbl} · Pantau SNR/SND/TL/Sweep` };
     }
 
     function openSignalIfAllowed(sig, group) {
-      // Max 1 active trade per group ('PADU' or 'ASIA') -> total max 2 active concurrently!
-      const alreadyOpen = journal.some(t => t.status === 'OPEN' && t.group === group);
-      if (alreadyOpen) return false;
-
-      // Prevent duplicate spam on exact same candle/minute
+      if (journal.some(t => t.status === 'OPEN' && t.group === group)) return false;
       const recentSame = journal.find(t => t.group === group && t.dir === sig.dir && (Date.now() - t.openTs) < 20 * 60 * 1000);
       if (recentSame) return false;
 
       const m = sig.dir === 'BUY' ? 1 : -1;
       const e = Number(sig.entry.toFixed(2));
-      const { tStr } = getMYTNowParts();
+      const { tStr, dec } = getMYTNowParts();
       const dShort = new Date().toLocaleDateString('en-GB', { timeZone: 'Asia/Kuala_Lumpur', day: '2-digit', month: '2-digit' });
 
-      const trade = {
+      journal.push({
         id: 'tr_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
         openTs: Date.now(),
         openTime: `${dShort} ${tStr.slice(0, 5)}`,
-        group, // 'PADU' or 'ASIA'
+        group,
         tf: sig.tf,
         setup: sig.setup,
-        aiKey: sig.aiKey,
+        techKey: sig.techKey || 'ASIA_BREAK',
+        align: sig.align || 'RANGE',
+        session: sig.session || getCurrentSessionTag(dec),
         dir: sig.dir,
         score: sig.score,
         entry: e,
@@ -519,15 +627,14 @@
         tp2Val: sig.tp2,
         tp3Val: sig.tp3,
         slVal: sig.slDist,
-        stage: 0, // 0=open, 1=TP1 hit (SL->BE), 2=TP2 hit (SL->TP1)
+        stage: 0,
         mae: 0,
         floatPL: 0,
         status: 'OPEN',
         result: 'OPEN',
         pl: 0,
         reason: sig.reason
-      };
-      journal.push(trade);
+      });
       saveJournal();
       return true;
     }
@@ -536,7 +643,6 @@
       if (!spotPrice) return;
       const { dec } = getMYTNowParts();
 
-      // 1. Evaluate M5, M15, H1 for Bahagian 1 (Teknik Padu)
       tfEval.M5 = analyzeTF('M5');
       tfEval.M15 = analyzeTF('M15');
       tfEval.H1 = analyzeTF('H1');
@@ -547,78 +653,63 @@
         .sort((a, b) => b.score - a.score);
 
       bestPaduTF = candidates.length ? candidates[0].tf : null;
-      if (candidates.length > 0) {
-        openSignalIfAllowed(candidates[0], 'PADU');
-      }
+      if (candidates.length > 0) openSignalIfAllowed(candidates[0], 'PADU');
 
-      // 2. Evaluate Bahagian 2 (Breakout Asia)
+      // Bahagian 2: Breakout Asia (Independent Slot #2)
       const asiaEnd = dst === 'winter' ? 15 : 14;
       const m5 = candles.M5;
       let asiaStatus = `Mengumpul Asian Range (08:00–${asiaEnd}:00 MYT)...`;
       if (asiaRange.ready && m5.length >= 3 && dec >= asiaEnd && dec < 24) {
-        const last = m5[m5.length - 1];
-        const prev = m5[m5.length - 2];
+        const last = m5[m5.length - 1], prev = m5[m5.length - 2];
+        const sess = getCurrentSessionTag(dec);
         const breakBuy = prev.c > asiaRange.hi && last.c > asiaRange.hi && (spotPrice - asiaRange.hi) <= 10;
         const breakSell = prev.c < asiaRange.lo && last.c < asiaRange.lo && (asiaRange.lo - spotPrice) <= 10;
         if (breakBuy) {
-          const ai = getAIBonus('ASIA:BREAK');
-          const sig = { tf: 'ASIA', dir: 'BUY', setup: 'Breakout Asia', aiKey: 'ASIA:BREAK', score: Math.min(100, 80 + ai.bonus), entry: spotPrice, slDist: 8, tp1: 10, tp2: 15, tp3: 20, reason: `Break & Close atas Asian High ${asiaRange.hi.toFixed(1)}` };
-          openSignalIfAllowed(sig, 'ASIA');
-          asiaStatus = `BUY Breakout aktif di atas ${asiaRange.hi.toFixed(1)}!`;
+          const ai = computeTotalAIBonus('ASIA_BREAK', sess, 'WITH');
+          if (!ai.blocked) {
+            openSignalIfAllowed({ tf: 'ASIA', dir: 'BUY', setup: 'Breakout Asia', techKey: 'ASIA_BREAK', align: 'WITH', session: sess, score: Math.min(100, 80 + ai.total), entry: spotPrice, slDist: 8, tp1: 10, tp2: 15, tp3: 20, reason: `Break & Close atas ${asiaRange.hi.toFixed(1)}` }, 'ASIA');
+          }
+          asiaStatus = `BUY Breakout aktif atas ${asiaRange.hi.toFixed(1)}!`;
         } else if (breakSell) {
-          const ai = getAIBonus('ASIA:BREAK');
-          const sig = { tf: 'ASIA', dir: 'SELL', setup: 'Breakout Asia', aiKey: 'ASIA:BREAK', score: Math.min(100, 80 + ai.bonus), entry: spotPrice, slDist: 8, tp1: 10, tp2: 15, tp3: 20, reason: `Break & Close bawah Asian Low ${asiaRange.lo.toFixed(1)}` };
-          openSignalIfAllowed(sig, 'ASIA');
-          asiaStatus = `SELL Breakout aktif di bawah ${asiaRange.lo.toFixed(1)}!`;
+          const ai = computeTotalAIBonus('ASIA_BREAK', sess, 'WITH');
+          if (!ai.blocked) {
+            openSignalIfAllowed({ tf: 'ASIA', dir: 'SELL', setup: 'Breakout Asia', techKey: 'ASIA_BREAK', align: 'WITH', session: sess, score: Math.min(100, 80 + ai.total), entry: spotPrice, slDist: 8, tp1: 10, tp2: 15, tp3: 20, reason: `Break & Close bawah ${asiaRange.lo.toFixed(1)}` }, 'ASIA');
+          }
+          asiaStatus = `SELL Breakout aktif bawah ${asiaRange.lo.toFixed(1)}!`;
         } else {
-          asiaStatus = `Siap pantau breakout: High ${asiaRange.hi.toFixed(1)} / Low ${asiaRange.lo.toFixed(1)}`;
+          asiaStatus = `Pantau breakout: High ${asiaRange.hi.toFixed(1)} / Low ${asiaRange.lo.toFixed(1)}`;
         }
       } else if (asiaRange.ready) {
-        asiaStatus = `Range ditanda (${asiaRange.bars || 0} bar). Tunggu ${asiaEnd}:00 MYT untuk entry.`;
+        asiaStatus = `Range ditanda (${asiaRange.bars} bar). Tunggu ${asiaEnd}:00 MYT.`;
       }
       document.getElementById('asiaStatusTxt').textContent = asiaStatus;
-
-      lastScanTime = getMYTNowParts().tStr;
-      document.getElementById('lastScanTxt').textContent = lastScanTime + ' MYT';
+      document.getElementById('lastScanTxt').textContent = getMYTNowParts().tStr;
       renderDashboard();
     }
 
-    // Track OPEN trades on every live spot price tick
     function trackOpenTrades() {
       if (!spotPrice) return;
       let changed = false;
-
       journal.forEach(t => {
         if (t.status !== 'OPEN') return;
         const m = t.dir === 'BUY' ? 1 : -1;
-        const diff = (spotPrice - t.entry) * m; // $ per 0.01 lot
+        const diff = (spotPrice - t.entry) * m;
         t.floatPL = Number(diff.toFixed(2));
         if (diff < 0 && Math.abs(diff) > (t.mae || 0)) t.mae = Number(Math.abs(diff).toFixed(2));
         changed = true;
 
-        // Check TP3
-        if (diff >= t.tp3Val) {
-          t.status = 'CLOSED'; t.result = 'TP3'; t.pl = t.tp3Val; t.closePrice = spotPrice; return;
-        }
-        // Check TP2 (lock SL at TP1)
-        if (diff >= t.tp2Val && t.stage < 2) {
-          t.stage = 2; t.currentSL = t.tp1;
-        }
-        // Check TP1 (move SL to BE)
-        if (diff >= t.tp1Val && t.stage < 1) {
-          t.stage = 1; t.currentSL = t.entry;
-        }
-        // Check SL / trailing stop hit
+        if (diff >= t.tp3Val) { t.status = 'CLOSED'; t.result = 'TP3'; t.pl = t.tp3Val; t.closePrice = spotPrice; return; }
+        if (diff >= t.tp2Val && t.stage < 2) { t.stage = 2; t.currentSL = t.tp1; }
+        if (diff >= t.tp1Val && t.stage < 1) { t.stage = 1; t.currentSL = t.entry; }
+
         const slHit = t.dir === 'BUY' ? spotPrice <= t.currentSL : spotPrice >= t.currentSL;
         if (slHit) {
-          t.status = 'CLOSED';
-          t.closePrice = spotPrice;
+          t.status = 'CLOSED'; t.closePrice = spotPrice;
           if (t.stage === 2) { t.result = 'TP1 (Trail)'; t.pl = t.tp1Val; }
           else if (t.stage === 1) { t.result = 'BE'; t.pl = 0; }
           else { t.result = 'SL'; t.pl = -t.slVal; }
         }
       });
-
       if (changed) saveJournal();
       renderDashboard();
       if (!document.getElementById('view-journal').classList.contains('hidden')) renderJournal();
@@ -628,22 +719,20 @@
       const openList = journal.filter(t => t.status === 'OPEN');
       document.getElementById('activeCountTxt').textContent = `${openList.length}/2 Signal`;
 
-      // Active running trade cards
       const wrap = document.getElementById('activeTradesWrap');
       const listEl = document.getElementById('activeTradesList');
-      if (openList.length === 0) {
+      if (!openList.length) {
         wrap.classList.add('hidden');
       } else {
         wrap.classList.remove('hidden');
         listEl.innerHTML = openList.map(t => {
           const isBuy = t.dir === 'BUY';
           const plCls = t.floatPL >= 0 ? 'text-emerald-400' : 'text-rose-400';
-          const slotCls = isBuy ? 'slot-buy' : 'slot-sell';
           const pct = Math.max(0, Math.min(100, ((t.floatPL + t.slVal) / (t.slVal + t.tp3Val)) * 100));
           const stageTxt = t.stage === 2 ? 'TP2 HIT · SL kunci TP1' : t.stage === 1 ? 'TP1 HIT · SL tarik BE' : 'Menuju TP1';
-          return `<div class="${slotCls} rounded-2xl p-3.5 space-y-2.5">
+          return `<div class="${isBuy ? 'slot-buy' : 'slot-sell'} rounded-2xl p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
+              <div class="flex items-center gap-1.5 min-w-0">
                 <span class="px-2 py-0.5 rounded text-[11px] font-bold ${isBuy ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">${t.dir} ${t.tf}</span>
                 <span class="text-xs font-bold text-slate-100 truncate">${t.setup}</span>
               </div>
@@ -660,34 +749,29 @@
               <div><div class="text-emerald-400">TP3</div><div>${t.tp3.toFixed(1)}</div></div>
             </div>
             <div class="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800/70">
-              <span>${stageTxt} · Skor ${t.score}pt</span>
-              <span class="font-mono">Float max: \$${t.mae.toFixed(1)}</span>
+              <span>${stageTxt} · ${t.align || 'PA'} · ${t.score}pt</span>
+              <span class="font-mono">Float: \$${t.mae.toFixed(1)}</span>
             </div>
           </div>`;
         }).join('');
       }
 
-      // Render M5 / M15 / H1 slots in Bahagian 1 (like screenshot!)
       const expMap = { M5: '15m', M15: '45m', H1: '180m' };
       const openPadu = openList.find(t => t.group === 'PADU');
 
       document.getElementById('tfSlotsContainer').innerHTML = ['M5', 'M15', 'H1'].map(tf => {
         const ev = tfEval[tf] || { tf, state: 'wait', reason: 'Mengambil sejarah live...' };
         const isChosen = openPadu ? openPadu.tf === tf : bestPaduTF === tf;
-        const borderCls = (ev.state === 'signal' && isChosen)
-          ? (ev.dir === 'BUY' ? 'slot-buy' : 'slot-sell')
-          : 'slot-dashed';
-
-        let badge = `<span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-bold">${tf}</span>`;
-        let rightTag = `<span class="px-2 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/20 text-[10px] font-semibold">Auto-Scan</span>`;
+        const borderCls = (ev.state === 'signal' && isChosen) ? (ev.dir === 'BUY' ? 'slot-buy' : 'slot-sell') : 'slot-dashed';
+        let rightTag = `<span class="px-2 py-0.5 rounded bg-sky-500/10 text-sky-300 border border-sky-500/20 text-[10px] font-semibold">Auto PA</span>`;
         let bodyTxt = ev.reason;
 
         if (openPadu && openPadu.tf === tf) {
           rightTag = `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold">AKTIF (${openPadu.dir})</span>`;
-          bodyTxt = `${openPadu.setup} @ ${openPadu.entry.toFixed(1)} · Skor ${openPadu.score}pt`;
+          bodyTxt = `${openPadu.setup} @ ${openPadu.entry.toFixed(1)} · ${openPadu.score}pt`;
         } else if (ev.state === 'signal' && !isChosen) {
           rightTag = `<span class="px-2 py-0.5 rounded bg-slate-800 text-slate-400 text-[10px] font-semibold">Kalah Skor</span>`;
-          bodyTxt = `${ev.dir} ${ev.setup} (${ev.score}pt) — ditapis, pilih TF terbaik`;
+          bodyTxt = `${ev.dir} ${ev.setup} (${ev.score}pt) — pilih TF terbaik`;
         } else if (ev.state === 'signal' && isChosen) {
           rightTag = `<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[10px] font-bold">TERBAIK ${ev.score}pt</span>`;
           bodyTxt = `${ev.dir} ${ev.reason}`;
@@ -695,7 +779,7 @@
 
         return `<div class="${borderCls} rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
-            ${badge}
+            <span class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[11px] font-bold">${tf}</span>
             <span class="font-mono text-[11px] text-slate-400">SL: \$6 · Exp: ${expMap[tf]}</span>
           </div>
           <div class="flex items-center justify-between gap-2">
@@ -716,26 +800,44 @@
       nEl.textContent = (net >= 0 ? '+$' : '-$') + Math.abs(net).toFixed(0);
       nEl.className = 'font-mono text-lg font-bold mt-0.5 ' + (net > 0 ? 'text-emerald-400' : net < 0 ? 'text-rose-400' : 'text-slate-100');
 
-      // AI Learning rows
-      const aiKeys = [
-        { k: '1A:M5', lbl: '1A Sweep+MSS (M5)' },
-        { k: '1A:M15', lbl: '1A Sweep+MSS (M15)' },
-        { k: '1A:H1', lbl: '1A Sweep+MSS (H1)' },
-        { k: '1B:M5', lbl: '1B EMA Pullback (M5)' },
-        { k: '1B:M15', lbl: '1B EMA Pullback (M15)' },
-        { k: '1B:H1', lbl: '1B EMA Pullback (H1)' },
-        { k: 'ASIA:BREAK', lbl: 'Breakout Asia (SL \$8)' }
+      const techs = [
+        { k: '1A_SWEEP', lbl: '1A Sweep + MSS + FVG' },
+        { k: '1B_RBS', lbl: '1B RBS (Break & Retest Buy)' },
+        { k: '1B_SBR', lbl: '1B SBR (Break & Retest Sell)' },
+        { k: '1B_SND', lbl: '1B SND Fresh Zone' },
+        { k: '1B_TL', lbl: '1B Trendline Break & Retest' },
+        { k: 'ASIA_BREAK', lbl: 'Bhg 2 · Breakout Asia (\$8)' }
       ];
-      document.getElementById('aiStatsGrid').innerHTML = aiKeys.map(item => {
-        const s = getAIBonus(item.k);
-        const bCls = s.bonus > 0 ? 'text-emerald-400' : s.bonus < 0 ? 'text-rose-400' : 'text-slate-400';
-        const info = s.count === 0 ? 'Menunggu data' : `${s.count} trade · WR ${s.wr}% · ${s.net >= 0 ? '+' : ''}\$${s.net}`;
+      document.getElementById('aiTechGrid').innerHTML = techs.map(item => {
+        const s = calcGroupStats(t => (t.techKey || '') === item.k);
+        const bCls = s.blocked ? 'text-rose-400' : s.bonus > 0 ? 'text-emerald-400' : s.bonus < 0 ? 'text-rose-400' : 'text-slate-400';
+        const info = !s.count ? 'Menunggu data' : `${s.count}x · WR ${s.wr}% · Float \$${s.avgMAE.toFixed(1)} · ${s.net >= 0 ? '+' : ''}\$${s.net}`;
+        const tag = s.blocked ? 'DITAPIS' : `${s.bonus >= 0 ? '+' : ''}${s.bonus}pt`;
         return `<div class="flex items-center justify-between bg-slate-900/70 border border-slate-800 rounded-lg px-2.5 py-1.5">
           <div class="min-w-0">
             <div class="font-semibold text-slate-200 truncate">${item.lbl}</div>
             <div class="text-[10px] text-slate-400">${info}</div>
           </div>
-          <span class="font-mono text-xs font-bold ${bCls} shrink-0">${s.bonus >= 0 ? '+' : ''}${s.bonus}pt</span>
+          <span class="font-mono text-xs font-bold ${bCls} shrink-0">${tag}</span>
+        </div>`;
+      }).join('');
+
+      document.getElementById('aiSessionGrid').innerHTML = ['Asian', 'London', 'LBMA AM', 'COMEX/NY', 'NY SB', 'Off-Peak'].map(sess => {
+        const s = calcGroupStats(t => t.session === sess);
+        return `<div class="bg-slate-900/70 border border-slate-800 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+          <span class="text-slate-300 font-medium">${sess}</span>
+          <span class="font-mono text-[11px] ${s.count ? (s.net >= 0 ? 'text-emerald-400' : 'text-rose-400') : 'text-slate-500'}">${s.count ? s.wr + '%' : '—'}</span>
+        </div>`;
+      }).join('');
+
+      document.getElementById('aiAlignGrid').innerHTML = [
+        { k: 'WITH', lbl: 'Ikut Struktur' },
+        { k: 'COUNTER', lbl: 'Lawan Struktur' }
+      ].map(al => {
+        const s = calcGroupStats(t => t.align === al.k);
+        return `<div class="bg-slate-900/70 border border-slate-800 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+          <span class="text-slate-300 font-medium">${al.lbl}</span>
+          <span class="font-mono text-[11px] ${s.count ? (s.net >= 0 ? 'text-emerald-400' : 'text-rose-400') : 'text-slate-500'}">${s.count ? `${s.wr}% (${s.count})` : '—'}</span>
         </div>`;
       }).join('');
 
@@ -755,7 +857,6 @@
         <path d="${path}" fill="none" stroke="#f59e0b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />
       `;
 
-      // List
       const flt = document.getElementById('jFilter').value;
       const shown = journal.filter(t => {
         if (flt === 'all') return true;
@@ -765,7 +866,7 @@
       });
       const el = document.getElementById('journalList');
       if (!shown.length) {
-        el.innerHTML = `<div class="panel-slate rounded-xl p-5 text-center text-xs text-slate-400">Belum ada rekod auto. Setiap signal yang keluar di dashboard akan masuk ke sini secara automatik.</div>`;
+        el.innerHTML = `<div class="panel-slate rounded-xl p-5 text-center text-xs text-slate-400">Belum ada rekod auto. Setiap signal yang keluar akan terus masuk ke sini.</div>`;
       } else {
         el.innerHTML = shown.slice().reverse().map(t => {
           const val = t.status === 'OPEN' ? t.floatPL : t.pl;
@@ -777,7 +878,7 @@
                 <span class="px-1.5 py-0.5 rounded bg-slate-800 text-[10px] text-amber-300">${t.tf}</span>
                 <span class="text-slate-100 truncate">${t.setup}</span>
               </div>
-              <div class="text-[11px] text-slate-400 mt-0.5">${t.openTime} · @${t.entry.toFixed(1)} · Float \$${t.mae.toFixed(1)} · Skor ${t.score}pt</div>
+              <div class="text-[11px] text-slate-400 mt-0.5">${t.openTime} · ${t.session || '-'} · @${t.entry.toFixed(1)} · Float \$${t.mae.toFixed(1)} · ${t.score}pt</div>
             </div>
             <div class="text-right shrink-0">
               <div class="font-mono text-xs font-bold ${pCls}">${val >= 0 ? '+' : ''}\$${val.toFixed(2)}</div>
@@ -791,10 +892,10 @@
 
     document.getElementById('csvBtn').addEventListener('click', () => {
       if (!journal.length) return;
-      const rows = ['Masa,Kumpulan,TF,Setup,Arah,Entry,SL,TP1,TP2,TP3,Skor,MaxFloat,Status,Hasil,PL', ...journal.map(t => `${t.openTime},${t.group},${t.tf},"${t.setup}",${t.dir},${t.entry},${t.sl},${t.tp1},${t.tp2},${t.tp3},${t.score},${t.mae},${t.status},"${t.result}",${t.pl}`)];
+      const rows = ['Masa,Sesi,Kumpulan,TF,TechKey,Align,Setup,Arah,Entry,SL,TP1,TP2,TP3,Skor,MaxFloat,Status,Hasil,PL', ...journal.map(t => `${t.openTime},${t.session||''},${t.group},${t.tf},${t.techKey||''},${t.align||''},"${t.setup}",${t.dir},${t.entry},${t.sl},${t.tp1},${t.tp2},${t.tp3},${t.score},${t.mae},${t.status},"${t.result}",${t.pl}`)];
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv' }));
-      a.download = 'xauusd_auto_ai_jurnal.csv'; a.click();
+      a.download = 'xauusd_pure_pa_ai_jurnal.csv'; a.click();
     });
     document.getElementById('clearBtn').addEventListener('click', () => {
       if (journal.length && confirm('Padam semua rekod Auto Jurnal & reset pembelajaran AI?')) {
@@ -802,10 +903,9 @@
       }
     });
 
-    // Test simulation button in Info tab so user can immediately see how Active Trade + Auto Journal looks
     document.getElementById('simTestBtn').addEventListener('click', () => {
       const p = spotPrice || 3611.5;
-      const ok = openSignalIfAllowed({ tf: 'M15', dir: 'BUY', setup: '1A Sweep+MSS+FVG (Uji)', aiKey: '1A:M15', score: 86, entry: p, slDist: 6, tp1: 4, tp2: 8, tp3: 12, reason: 'Simulasi ujian paparan aktif' }, 'PADU');
+      const ok = openSignalIfAllowed({ tf: 'M15', dir: 'BUY', setup: '1B RBS (Uji)', techKey: '1B_RBS', align: 'WITH', session: getCurrentSessionTag(getMYTNowParts().dec), score: 85, entry: p, slDist: 6, tp1: 4, tp2: 8, tp3: 12, reason: 'Ujian RBS Break & Retest' }, 'PADU');
       if (ok) { showView('live'); renderDashboard(); }
       else alert('Sudah ada 1 signal aktif di Bahagian 1.');
     });
@@ -823,7 +923,7 @@
           document.getElementById('feedStatus').className = 'text-[10px] font-medium text-emerald-400';
           trackOpenTrades();
         }
-      } catch (e) {
+      } catch {
         document.getElementById('feedStatus').textContent = 'Menyambung semula...';
         document.getElementById('feedStatus').className = 'text-[10px] font-medium text-amber-400';
       }
@@ -835,18 +935,10 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const raw = await res.json();
         if (!Array.isArray(raw) || raw.length < 10) return;
-        // Coinbase returns [time, low, high, open, close, vol] newest-first
         raw.sort((a, b) => a[0] - b[0]);
         const latestClose = raw[raw.length - 1][4];
         if (spotPrice) basisOffset = spotPrice - latestClose;
-        candles[tf] = raw.map(r => ({
-          t: r[0],
-          l: r[1] + basisOffset,
-          h: r[2] + basisOffset,
-          o: r[3] + basisOffset,
-          c: r[4] + basisOffset,
-          v: r[5]
-        }));
+        candles[tf] = raw.map(r => ({ t: r[0], l: r[1] + basisOffset, h: r[2] + basisOffset, o: r[3] + basisOffset, c: r[4] + basisOffset, v: r[5] }));
       } catch {}
     }
 
@@ -859,20 +951,19 @@
       ]);
       computeAsiaRange();
       runAutoEngines();
-      const loaded = candles.M5.length && candles.M15.length && candles.H1.length;
-      document.getElementById('globalScanNote').textContent = loaded
-        ? `Auto-imbas aktif: ${candles.M5.length} bar M5 · ${candles.M15.length} bar M15 · ${candles.H1.length} bar H1 (tiada butang manual diperlukan).`
-        : 'Sebahagian data candle sedang dimuat — mencuba semula sebentar lagi...';
+      const ok = candles.M5.length && candles.M15.length && candles.H1.length;
+      document.getElementById('globalScanNote').textContent = ok
+        ? `Auto PA aktif: ${candles.M5.length} M5 · ${candles.M15.length} M15 · ${candles.H1.length} H1 (Sweep, RBS/SBR, SND, TL)`
+        : 'Sebahagian data candle sedang dimuat...';
     }
 
-    // Boot
     showView('live');
     renderClockAndInfo();
     setInterval(renderClockAndInfo, 1000);
     renderDashboard();
     refreshAllCandles();
-    setInterval(fetchSpot, 10000);          // Live price & TP/SL check every 10s
-    setInterval(refreshAllCandles, 60000);  // Full M5/M15/H1 rescan every 60s
+    setInterval(fetchSpot, 10000);
+    setInterval(refreshAllCandles, 60000);
   </script>
 </body>
 </html>
