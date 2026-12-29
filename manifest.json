@@ -1,8 +1,8 @@
 {
-  "name": "XAUUSD Live Plan",
-  "short_name": "XAU Plan",
+  "name": "EA90 V2",
+  "short_name": "EA90 V2",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0f172a",
+  "background_color": "#070b14",
   "theme_color": "#0f172a"
 }
