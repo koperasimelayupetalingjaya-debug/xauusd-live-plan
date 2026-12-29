@@ -942,7 +942,7 @@
       return atr;
     }
 
-    function detectSBR_RBS(m15, atr) {
+    function detectSBR_RBS(m15, atr, upper, lower, posPct) {
       // Lookback last 48 closed candles
       const start = Math.max(2, m15.length - 48);
       const end = m15.length - 2;
@@ -956,24 +956,33 @@
       const last = m15[m15.length - 1];
       const tol = 0.35 * atr;
       const breakBuf = 0.10 * atr;
+      const mid = (upper + lower) / 2;
 
+      // SBR HANYA sah di zon Upper / Supply (posPct > 60)
       let sbrLevel = null;
-      for (let p = pivotsL.length - 1; p >= 0; p--) {
-        const lv = pivotsL[p];
-        const brokenDown = m15.slice(lv.idx + 1, m15.length - 1).some(c => c.c < lv.price - breakBuf);
-        if (brokenDown && Math.abs(last.h - lv.price) <= tol && last.c <= lv.price + tol * 0.6) {
-          sbrLevel = lv.price;
-          break;
+      if (posPct > 60) {
+        for (let p = pivotsL.length - 1; p >= 0; p--) {
+          const lv = pivotsL[p];
+          if (lv.price < mid) continue;
+          const brokenDown = m15.slice(lv.idx + 1, m15.length - 1).some(c => c.c < lv.price - breakBuf);
+          if (brokenDown && Math.abs(last.h - lv.price) <= tol && last.c <= lv.price + tol * 0.6) {
+            sbrLevel = lv.price;
+            break;
+          }
         }
       }
 
+      // RBS HANYA sah di zon Lower / Demand (posPct < 40)
       let rbsLevel = null;
-      for (let p = pivotsH.length - 1; p >= 0; p--) {
-        const lv = pivotsH[p];
-        const brokenUp = m15.slice(lv.idx + 1, m15.length - 1).some(c => c.c > lv.price + breakBuf);
-        if (brokenUp && Math.abs(last.l - lv.price) <= tol && last.c >= lv.price - tol * 0.6) {
-          rbsLevel = lv.price;
-          break;
+      if (posPct < 40) {
+        for (let p = pivotsH.length - 1; p >= 0; p--) {
+          const lv = pivotsH[p];
+          if (lv.price > mid) continue;
+          const brokenUp = m15.slice(lv.idx + 1, m15.length - 1).some(c => c.c > lv.price + breakBuf);
+          if (brokenUp && Math.abs(last.l - lv.price) <= tol && last.c >= lv.price - tol * 0.6) {
+            rbsLevel = lv.price;
+            break;
+          }
         }
       }
       return { sbrLevel, rbsLevel };
@@ -982,7 +991,13 @@
     function detectTrendlineH1(h1, atrH1, dirBias) {
       const look = h1.slice(-60);
       if (look.length < 20 || !atrH1) return { label: 'Neutral (data kurang)', align: 'NEUTRAL' };
-      const tol = 0.20 * atrH1;
+      const tol = 0.22 * atrH1;
+      const breakTol = 0.25 * atrH1;
+      const lastIdx = look.length - 1;
+      const lastCandle = look[lastIdx];
+      const lastBodyHigh = Math.max(lastCandle.o, lastCandle.c);
+      const lastBodyLow = Math.min(lastCandle.o, lastCandle.c);
+
       const bodyHighs = [];
       const bodyLows = [];
       for (let i = 2; i < look.length - 2; i++) {
@@ -1005,13 +1020,26 @@
             const slope = (pts[b].y - pts[a].y) / dx;
             if (isSupport && slope <= 0) continue;
             if (!isSupport && slope >= 0) continue;
+
+            // Tolak trendline yang sudah ditembus oleh body close H1 terkini
+            const projLast = pts[a].y + slope * (lastIdx - pts[a].i);
+            if (isSupport && lastBodyLow < projLast - breakTol) continue;
+            if (!isSupport && lastBodyHigh > projLast + breakTol) continue;
+
             let touches = 0;
+            let lastTouchIdx = 0;
             for (const p of pts) {
               const proj = pts[a].y + slope * (p.i - pts[a].i);
-              if (Math.abs(p.y - proj) <= tol) touches++;
+              if (Math.abs(p.y - proj) <= tol) {
+                touches++;
+                if (p.i > lastTouchIdx) lastTouchIdx = p.i;
+              }
             }
-            if (touches >= 3 && (!best || touches > best.touches)) {
-              best = { touches, slope, type: isSupport ? 'UP' : 'DOWN' };
+            // Mesti ada sentuhan yang masih segar (dalam 25 candle H1 terakhir)
+            if (touches >= 3 && lastTouchIdx >= look.length - 25) {
+              if (!best || touches > best.touches || (touches === best.touches && lastTouchIdx > best.lastTouchIdx)) {
+                best = { touches, lastTouchIdx, slope, type: isSupport ? 'UP' : 'DOWN' };
+              }
             }
           }
         }
@@ -1021,17 +1049,28 @@
       const sup = bestLine(bodyLows, true);
       const res = bestLine(bodyHighs, false);
 
-      if (sup && (!res || sup.touches >= res.touches)) {
-        if (dirBias === 'BUY') return { label: `Trendline H1 Sokong BUY (${sup.touches} sentuhan)`, align: 'SUPPORT' };
-        if (dirBias === 'SELL') return { label: `Lawan Trendline H1 - Hati-hati (${sup.touches} sentuhan)`, align: 'AGAINST' };
-        return { label: `Trendline H1 Naik (${sup.touches} sentuhan)`, align: 'NEUTRAL' };
+      let chosen = null;
+      if (sup && res) {
+        if (sup.touches > res.touches) chosen = sup;
+        else if (res.touches > sup.touches) chosen = res;
+        else if (sup.lastTouchIdx > res.lastTouchIdx) chosen = sup;
+        else if (res.lastTouchIdx > sup.lastTouchIdx) chosen = res;
+        else chosen = dirBias === 'SELL' ? res : sup;
+      } else {
+        chosen = sup || res;
       }
-      if (res) {
-        if (dirBias === 'SELL') return { label: `Trendline H1 Sokong SELL (${res.touches} sentuhan)`, align: 'SUPPORT' };
-        if (dirBias === 'BUY') return { label: `Lawan Trendline H1 - Hati-hati (${res.touches} sentuhan)`, align: 'AGAINST' };
-        return { label: `Trendline H1 Turun (${res.touches} sentuhan)`, align: 'NEUTRAL' };
+
+      if (chosen && chosen.type === 'UP') {
+        if (dirBias === 'BUY') return { label: `Trendline H1 Sokong BUY (${chosen.touches} sentuhan body)`, align: 'SUPPORT' };
+        if (dirBias === 'SELL') return { label: `Lawan Trendline H1 - Hati-hati (${chosen.touches} sentuhan body)`, align: 'AGAINST' };
+        return { label: `Trendline H1 Naik (${chosen.touches} sentuhan body)`, align: 'NEUTRAL' };
       }
-      return { label: 'Neutral (tiada >=3 sentuhan body)', align: 'NEUTRAL' };
+      if (chosen && chosen.type === 'DOWN') {
+        if (dirBias === 'SELL') return { label: `Trendline H1 Sokong SELL (${chosen.touches} sentuhan body)`, align: 'SUPPORT' };
+        if (dirBias === 'BUY') return { label: `Lawan Trendline H1 - Hati-hati (${chosen.touches} sentuhan body)`, align: 'AGAINST' };
+        return { label: `Trendline H1 Turun (${chosen.touches} sentuhan body)`, align: 'NEUTRAL' };
+      }
+      return { label: 'Neutral (tiada trendline aktif >=3 sentuhan body)', align: 'NEUTRAL' };
     }
 
     function analyzePair(pair) {
@@ -1079,7 +1118,7 @@
       else if (posPct < 40) zoneLabel = 'Lower · Demand Zone (Sup)';
       else zoneLabel = 'Middle (40%–60%)';
 
-      const { sbrLevel, rbsLevel } = detectSBR_RBS(M15, m15Atr);
+      const { sbrLevel, rbsLevel } = detectSBR_RBS(M15, m15Atr, upper, lower, posPct);
 
       // --- Shadow Panjang M15 (check last 2 closed M15 candles) ---
       let shadowUp = null;
@@ -1221,10 +1260,21 @@
       let stalePrice = (Date.now() - m.lastUpdate) > STALE_MS;
       let hasActive = Boolean(activeTrades[pair]);
 
+      const m5Atr = calcATR(M5, 14) || Math.abs(lastM5.h - lastM5.l);
+      const m5Body = Math.abs(lastM5.c - lastM5.o);
+      const tlLawanConfirmed =
+        dir === 'SELL'
+          ? (lastM5.c < middle && m5Body >= 0.40 * m5Atr)
+          : (lastM5.c > middle && m5Body >= 0.40 * m5Atr);
+
       if (isEntrySah) {
         if (stalePrice) {
           statusText = 'HARGA TAK LIVE';
           statusCls = 'none';
+        } else if (tl.align === 'AGAINST' && !tlLawanConfirmed) {
+          statusText = 'TL H1 LAWAN - BIAR / TUNGGU';
+          statusCls = 'wait';
+          reasons.push(`Tunggu TL H1 jadi Sokong atau M5 body close kuat ${dir === 'SELL' ? 'bawah' : 'atas'} Middle (${fmtPrice(pair, middle)})`);
         } else if (expiredSetups[setupId] || progressPct > 30 || (Date.now() - signalTs) > TWO_HOURS_MS) {
           isExpired = true;
           expiredSetups[setupId] = true;
@@ -1856,8 +1906,8 @@
 
             <div class="tags">
               <span class="tag ${h1TagCls}">H1: ${ev.h1Color}</span>
-              ${ev.sbrLevel ? `<span class="tag r">SBR</span>` : ''}
-              ${ev.rbsLevel ? `<span class="tag g">RBS</span>` : ''}
+              ${ev.sbrLevel && ev.rawPosPct > 60 ? `<span class="tag r">SBR</span>` : ''}
+              ${ev.rbsLevel && ev.rawPosPct < 40 ? `<span class="tag g">RBS</span>` : ''}
               <span class="tag ${ev.shadowUp || ev.shadowDown ? 'g' : 'y'}">Shadow M15: ${ev.shadowUp ? 'Atas' : ev.shadowDown ? 'Bawah' : 'Tiada'}</span>
               <span class="tag ${ev.bmbBuy || ev.bmbSell ? 'g' : 'y'}">BMB M5: ${ev.bmbBuy ? 'BUY' : ev.bmbSell ? 'SELL' : 'Belum'}</span>
               <span class="tag ${tlTagCls}">TL H1: ${ev.tl.align === 'SUPPORT' ? 'Sokong' : ev.tl.align === 'AGAINST' ? 'Lawan' : 'Neutral'}</span>
