@@ -828,6 +828,10 @@
     const market = {
       GOLD: {
         price: null,
+        paxgPrice: null,
+        xauOffset: 0,
+        lastSpotCal: 0,
+        liveSource: '--',
         lastUpdate: 0,
         lastCandleFetch: 0,
         candleSource: '--',
@@ -839,6 +843,7 @@
       },
       BTC: {
         price: null,
+        liveSource: '--',
         lastUpdate: 0,
         lastCandleFetch: 0,
         candleSource: 'Binance',
@@ -1272,72 +1277,196 @@
     }
 
     // ==============================
-    // API FETCHERS (LIVE & CANDLES)
+    // API FETCHERS (WS + MULTI-FALLBACK)
     // ==============================
-    async function fetchGoldLive() {
+    async function fetchWithTimeout(url, timeoutMs = 4000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+      try {
+        return await fetch(url, { cache: 'no-store', signal: ctrl.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function applyGoldPrice(price, source, isPaxg = false) {
+      if (!isFinite(price) || price <= 100) return;
       const m = market.GOLD;
-      if (Date.now() < m.goldBackoffUntil) return;
+      if (isPaxg) {
+        m.paxgPrice = price;
+        m.price = price + (m.xauOffset || 0);
+      } else {
+        m.price = price;
+        if (m.paxgPrice && isFinite(m.paxgPrice)) {
+          m.xauOffset = price - m.paxgPrice;
+        }
+        m.lastSpotCal = Date.now();
+      }
+      m.liveSource = source;
+      m.lastUpdate = Date.now();
+      checkActiveTrade('GOLD');
+    }
+
+    function applyBtcPrice(price, source) {
+      if (!isFinite(price) || price <= 100) return;
+      market.BTC.price = price;
+      market.BTC.liveSource = source;
+      market.BTC.lastUpdate = Date.now();
+      checkActiveTrade('BTC');
+    }
+
+    // Calibrate true XAU spot every 25s (avoids gold-api.com 429 rate-limit!)
+    async function calibrateGoldSpot(force = false) {
+      const m = market.GOLD;
+      const now = Date.now();
+      if (!force && (now < m.goldBackoffUntil || (m.lastSpotCal && now - m.lastSpotCal < 25000))) return false;
       try {
-        const res = await fetch('https://api.gold-api.com/price/XAU', { cache: 'no-store' });
+        const res = await fetchWithTimeout('https://api.gold-api.com/price/XAU', 4000);
         if (res.status === 429) {
-          m.goldBackoffUntil = Date.now() + 6000;
-          return;
+          m.goldBackoffUntil = Date.now() + 20000;
+          return false;
         }
-        if (!res.ok) return;
+        if (!res.ok) return false;
         const data = await res.json();
         const price = Number(data.price);
         if (isFinite(price) && price > 100) {
-          m.price = price;
-          m.lastUpdate = Date.now();
-          checkActiveTrade('GOLD');
+          applyGoldPrice(price, 'Spot XAU', false);
+          return true;
         }
       } catch {}
+      return false;
     }
 
+    let goldRestBusy = false;
+    async function fetchGoldLive() {
+      if (goldRestBusy) return;
+      goldRestBusy = true;
+      try {
+        const m = market.GOLD;
+        const wsFresh = m.lastUpdate && (Date.now() - m.lastUpdate < 6000) && m.liveSource.startsWith('WS');
+        // Always keep XAU-PAXG offset calibrated quietly every 25s
+        await calibrateGoldSpot(false);
+        if (wsFresh) return;
+
+        // If WS isn't streaming fresh ticks, poll fast proxy fallbacks in order
+        const endpoints = [
+          { url: 'https://data-api.binance.vision/api/v3/ticker/price?symbol=PAXGUSDT', src: 'Proksi PAXG', key: 'price', paxg: true },
+          { url: 'https://api.binance.com/api/v3/ticker/price?symbol=PAXGUSDT', src: 'Proksi Binance', key: 'price', paxg: true },
+          { url: 'https://api.exchange.coinbase.com/products/PAXG-USD/ticker', src: 'Proksi Coinbase', key: 'price', paxg: true }
+        ];
+        for (const ep of endpoints) {
+          try {
+            const res = await fetchWithTimeout(ep.url, 3500);
+            if (!res.ok) continue;
+            const d = await res.json();
+            const p = Number(d[ep.key]);
+            if (isFinite(p) && p > 100) {
+              applyGoldPrice(p, ep.src, ep.paxg);
+              return;
+            }
+          } catch {}
+        }
+      } finally {
+        goldRestBusy = false;
+      }
+    }
+
+    let btcRestBusy = false;
     async function fetchBtcLive() {
+      if (btcRestBusy) return;
+      const wsFresh = market.BTC.lastUpdate && (Date.now() - market.BTC.lastUpdate < 6000) && market.BTC.liveSource.startsWith('WS');
+      if (wsFresh) return;
+
+      btcRestBusy = true;
       try {
-        const res = await fetch('https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT', { cache: 'no-store' });
-        if (!res.ok) return;
-        const data = await res.json();
-        const price = Number(data.price);
-        if (isFinite(price) && price > 100) {
-          market.BTC.price = price;
-          market.BTC.lastUpdate = Date.now();
-          checkActiveTrade('BTC');
+        const endpoints = [
+          { url: 'https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT', src: 'Binance Vision', key: 'price' },
+          { url: 'https://api.binance.com/api/v3/ticker/price?symbol=BTCUSDT', src: 'Binance REST', key: 'price' },
+          { url: 'https://api.exchange.coinbase.com/products/BTC-USD/ticker', src: 'Coinbase', key: 'price' }
+        ];
+        for (const ep of endpoints) {
+          try {
+            const res = await fetchWithTimeout(ep.url, 3500);
+            if (!res.ok) continue;
+            const d = await res.json();
+            const p = Number(d[ep.key]);
+            if (isFinite(p) && p > 100) {
+              applyBtcPrice(p, ep.src);
+              return;
+            }
+          } catch {}
         }
-      } catch {}
+      } finally {
+        btcRestBusy = false;
+      }
     }
 
-    function connectBtcWS() {
+    // Combined Real-Time WebSocket for BOTH BTC & GOLD (PAXG calibrated to XAU)
+    let liveWS = null;
+    let wsReconnectTimer = null;
+    let wsConnecting = false;
+    function ensureWS(force = false) {
+      if (wsConnecting && !force) return;
+      if (liveWS && !force && (liveWS.readyState === WebSocket.OPEN || liveWS.readyState === WebSocket.CONNECTING)) return;
+      if (wsReconnectTimer) { clearTimeout(wsReconnectTimer); wsReconnectTimer = null; }
+      if (liveWS) {
+        try { liveWS.onclose = null; liveWS.close(); } catch {}
+        liveWS = null;
+      }
+      wsConnecting = true;
       try {
-        const ws = new WebSocket('wss://stream.binance.com:9443/ws/btcusdt@miniTicker');
+        const ws = new WebSocket('wss://stream.binance.com:9443/stream?streams=btcusdt@miniTicker/paxgusdt@miniTicker');
+        liveWS = ws;
+        ws.onopen = () => { wsConnecting = false; };
         ws.onmessage = (ev) => {
           try {
-            const d = JSON.parse(ev.data);
+            const msg = JSON.parse(ev.data);
+            const stream = msg.stream || '';
+            const d = msg.data || msg;
             const p = Number(d.c);
-            if (isFinite(p) && p > 100) {
-              market.BTC.price = p;
-              market.BTC.lastUpdate = Date.now();
-              checkActiveTrade('BTC');
+            if (!isFinite(p) || p <= 100) return;
+            if (stream.includes('btcusdt') || d.s === 'BTCUSDT') {
+              applyBtcPrice(p, 'WS Binance');
+            } else if (stream.includes('paxgusdt') || d.s === 'PAXGUSDT') {
+              applyGoldPrice(p, market.GOLD.lastSpotCal ? 'WS PAXG+XAU' : 'WS PAXG', true);
             }
           } catch {}
         };
-        ws.onclose = () => setTimeout(connectBtcWS, 5000);
-      } catch {}
+        ws.onerror = () => { wsConnecting = false; };
+        ws.onclose = () => {
+          wsConnecting = false;
+          liveWS = null;
+          wsReconnectTimer = setTimeout(() => ensureWS(false), 4000);
+        };
+      } catch {
+        wsConnecting = false;
+        wsReconnectTimer = setTimeout(() => ensureWS(false), 5000);
+      }
     }
 
     async function fetchBinanceKlines(symbol, interval, limit = 150) {
-      const res = await fetch(`https://api.binance.com/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`, { cache: 'no-store' });
-      if (!res.ok) throw new Error('Binance kline error');
-      const arr = await res.json();
-      // Drop the last forming candle so analysis only uses CLOSED candles
-      return arr.slice(0, -1).map(k => ({
-        t: Number(k[0]),
-        o: Number(k[1]),
-        h: Number(k[2]),
-        l: Number(k[3]),
-        c: Number(k[4])
-      }));
+      const hosts = [
+        'https://data-api.binance.vision',
+        'https://api.binance.com'
+      ];
+      let lastErr = null;
+      for (const host of hosts) {
+        try {
+          const res = await fetchWithTimeout(`${host}/api/v3/klines?symbol=${symbol}&interval=${interval}&limit=${limit}`, 5000);
+          if (!res.ok) continue;
+          const arr = await res.json();
+          return arr.slice(0, -1).map(k => ({
+            t: Number(k[0]),
+            o: Number(k[1]),
+            h: Number(k[2]),
+            l: Number(k[3]),
+            c: Number(k[4])
+          }));
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('Binance kline error');
     }
 
     async function fetchCoinbasePAXG(granularity) {
@@ -1651,7 +1780,7 @@
         st.innerHTML = `<span class="live-dot"></span>${stale ? 'TAK LIVE' : 'LIVE'}`;
 
         document.getElementById(`liveTime-${pair}`).textContent = m.lastUpdate
-          ? `Update: ${getMYTParts(m.lastUpdate).timeStr} (${secAgo}s lalu)`
+          ? `${m.liveSource} · ${getMYTParts(m.lastUpdate).timeStr} (${secAgo}s lalu)`
           : 'Update: --';
 
         const ch = document.getElementById(`candleHealth-${pair}`);
@@ -1964,36 +2093,60 @@
     }
 
     // ==============================
-    // STARTUP & SCHEDULER
+    // STARTUP & SCHEDULER (DECOUPLED)
     // ==============================
     let lastM5Bucket = -1;
-    async function tick3s() {
-      await Promise.all([fetchGoldLive(), fetchBtcLive()]);
-      // Re-fetch candles automatically when a new 5-minute candle closes
+    let candleBusy = false;
+
+    function tickLivePrices() {
+      ensureWS(false);
+      fetchGoldLive();
+      fetchBtcLive();
+    }
+
+    async function tickCandles() {
+      if (candleBusy) return;
       const bucket = Math.floor(Date.now() / 300000);
-      if (bucket !== lastM5Bucket) {
-        lastM5Bucket = bucket;
+      if (bucket === lastM5Bucket) return;
+      lastM5Bucket = bucket;
+      candleBusy = true;
+      try {
         await Promise.all([fetchPairCandles('GOLD'), fetchPairCandles('BTC')]);
-      } else {
-        market.GOLD.eval = analyzePair('GOLD');
-        market.BTC.eval = analyzePair('BTC');
+        renderSignals();
+        renderActiveTrades();
+      } finally {
+        candleBusy = false;
       }
-      renderAll();
+    }
+
+    function tickUI() {
+      renderHeaderAndBanners();
+      renderLivePrices();
+      market.GOLD.eval = analyzePair('GOLD');
+      market.BTC.eval = analyzePair('BTC');
+      renderSignals();
+      renderActiveTrades();
     }
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
-        tick3s();
-        refreshAllCandles(false);
+        ensureWS(true);
+        fetchGoldLive();
+        fetchBtcLive();
+        calibrateGoldSpot(true);
+        tickCandles();
+        tickUI();
       }
     });
 
     // Boot
     renderAll();
-    connectBtcWS();
-    tick3s().then(() => refreshAllCandles(false));
-    setInterval(tick3s, 3000);
-    setInterval(renderHeaderAndBanners, 1000);
+    ensureWS(true);
+    calibrateGoldSpot(true).finally(() => refreshAllCandles(false));
+    tickLivePrices();
+    setInterval(tickLivePrices, 3000);
+    setInterval(tickCandles, 10000);
+    setInterval(tickUI, 1000);
   </script>
 </body>
 </html>
