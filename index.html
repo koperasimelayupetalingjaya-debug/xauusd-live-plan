@@ -738,6 +738,32 @@
           <option value="2.0">2.0 × ATR14 (Zon Lebar)</option>
         </select>
       </div>
+      <div class="field">
+        <label>Minimum R:R (dikira ke TP2)</label>
+        <select id="setMinRR">
+          <option value="1.5">1:1.5 (Lebih banyak signal)</option>
+          <option value="2.0">1:2.0 (Standard ketat)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Max Lari ke TP1 sebelum Expired (%)</label>
+        <select id="setMaxChase">
+          <option value="30">30% (Standard)</option>
+          <option value="50">50% (Longgar — trend laju)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Offset Harga MT5 GOLD ($) — cth: -3.00 jika MT5 lebih rendah $3</label>
+        <input type="number" step="0.10" id="setMt5OffsetGold" placeholder="0.00" />
+      </div>
+      <div class="field">
+        <label>Twelve Data API Key (XAU/USD WebSocket — simpan di localStorage sahaja)</label>
+        <input type="password" id="setTdApiKey" placeholder="Paste API key Twelve Data..." autocomplete="off" />
+      </div>
+      <div class="toggle-row">
+        <span>Setup Continuation (Breakdown Lower / Breakout Upper + Pullback)</span>
+        <input type="checkbox" id="setAllowCont" style="width:20px;height:20px;" />
+      </div>
       <div class="toggle-row">
         <span>Auto-BE (pindah SL ke Entry) selepas TP1 kena</span>
         <input type="checkbox" id="setAutoBE" style="width:20px;height:20px;" />
@@ -810,6 +836,11 @@
       lotBtc: 0.01,
       xmaType: 'EMA',
       atrMult: 1.5,
+      minRR: 1.5,
+      maxChasePct: 50,
+      mt5OffsetGold: 0,
+      tdApiKey: '',
+      allowContinuation: true,
       autoBE: false
     };
 
@@ -1167,6 +1198,12 @@
       const minBuf = pair === 'GOLD' ? 2.0 : 50.0;
       const slBuf = Math.max(0.25 * m15Atr, minBuf);
 
+      const minRR = Number(settings.minRR) || 1.5;
+      const maxChasePct = Number(settings.maxChasePct) || 50;
+      const allowCont = settings.allowContinuation !== false;
+      const m5Look = M5.slice(-4);
+      const m15Look = M15.slice(-6);
+
       if (h1Color === 'KELABU') {
         dir = 'NO';
         statusText = 'NO TRADE - H1 KELABU';
@@ -1179,10 +1216,32 @@
         reasons.push(`Harga di zon 40%–60% (${posPct.toFixed(0)}%)`);
       } else if (h1Bias === 'BUY') {
         if (posPct > 60) {
-          dir = 'TUNGGU';
-          statusText = 'LAWAN H1 / ZON ATAS';
-          statusCls = 'wait';
-          reasons.push('H1 HIJAU tapi harga di Upper/Supply, tunggu turun ke Lower/Demand');
+          // Setup Continuation BUY: Breakout atas Upper + Pullback + M5 Reject Naik
+          const brokeUp = m15Look.slice(0, -1).some(c => c.c > upper) || live > upper;
+          const pulledToUpper = m5Look.some(c => Math.abs(c.l - upper) <= 0.65 * m15Atr);
+          const m5RejectUp = lastM5.c > lastM5.o && lastM5.c > upper;
+          if (allowCont && brokeUp && pulledToUpper && m5RejectUp) {
+            reasons.push('Breakout Upper', 'Pullback M5 Reject Naik', 'BUY CONTINUATION');
+            dir = 'BUY';
+            entry = lastM5.c;
+            const lowRef = Math.min(...m5Look.map(c => c.l), upper);
+            sl = lowRef - slBuf;
+            const risk = Math.max(entry - sl, minBuf);
+            tp1 = entry + 1.0 * risk;
+            tp2 = entry + minRR * risk;
+            rrTP2 = (tp2 - entry) / risk;
+            progressPct = tp1 > entry ? ((live - entry) / (tp1 - entry)) * 100 : 0;
+            isEntrySah = true;
+            statusText = 'ENTRY SAH (CONTINUATION)';
+            statusCls = 'ok-buy';
+          } else {
+            dir = 'TUNGGU';
+            statusText = allowCont && brokeUp ? 'TUNGGU PULLBACK UPPER' : 'LAWAN H1 / ZON ATAS';
+            statusCls = 'wait';
+            reasons.push(allowCont && brokeUp
+              ? 'H1 HIJAU & Upper dah pecah — tunggu pullback & M5 close naik atas Upper'
+              : 'H1 HIJAU tapi harga di Upper/Supply, tunggu turun ke Lower/Demand atau breakout Upper');
+          }
         } else {
           reasons.push('Demand Zone');
           if (rbsLevel) reasons.push('RBS');
@@ -1216,10 +1275,32 @@
         }
       } else if (h1Bias === 'SELL') {
         if (posPct < 40) {
-          dir = 'TUNGGU';
-          statusText = 'LAWAN H1 / ZON BAWAH';
-          statusCls = 'wait';
-          reasons.push('H1 MERAH tapi harga di Lower/Demand, tunggu naik ke Upper/Supply');
+          // Setup Continuation SELL: Breakdown bawah Lower + Pullback + M5 Reject Turun
+          const brokeDown = m15Look.slice(0, -1).some(c => c.c < lower) || live < lower;
+          const pulledToLower = m5Look.some(c => Math.abs(c.h - lower) <= 0.65 * m15Atr);
+          const m5RejectDown = lastM5.c < lastM5.o && lastM5.c < lower;
+          if (allowCont && brokeDown && pulledToLower && m5RejectDown) {
+            reasons.push('Breakdown Lower', 'Pullback M5 Reject Turun', 'SELL CONTINUATION');
+            dir = 'SELL';
+            entry = lastM5.c;
+            const highRef = Math.max(...m5Look.map(c => c.h), lower);
+            sl = highRef + slBuf;
+            const risk = Math.max(sl - entry, minBuf);
+            tp1 = entry - 1.0 * risk;
+            tp2 = entry - minRR * risk;
+            rrTP2 = (entry - tp2) / risk;
+            progressPct = entry > tp1 ? ((entry - live) / (entry - tp1)) * 100 : 0;
+            isEntrySah = true;
+            statusText = 'ENTRY SAH (CONTINUATION)';
+            statusCls = 'ok-sell';
+          } else {
+            dir = 'TUNGGU';
+            statusText = allowCont && brokeDown ? 'TUNGGU PULLBACK LOWER' : 'LAWAN H1 / ZON BAWAH';
+            statusCls = 'wait';
+            reasons.push(allowCont && brokeDown
+              ? 'H1 MERAH & Lower dah pecah — tunggu pullback & M5 close turun bawah Lower'
+              : 'H1 MERAH tapi harga di Lower/Demand, tunggu naik ke Upper/Supply atau breakdown Lower');
+          }
         } else {
           reasons.push('Supply Zone');
           if (sbrLevel) reasons.push('SBR');
@@ -1262,10 +1343,12 @@
 
       const m5Atr = calcATR(M5, 14) || Math.abs(lastM5.h - lastM5.l);
       const m5Body = Math.abs(lastM5.c - lastM5.o);
-      const tlLawanConfirmed =
-        dir === 'SELL'
+      const isContinuation = statusText.includes('CONTINUATION');
+      const tlLawanConfirmed = isContinuation
+        ? m5Body >= 0.40 * m5Atr
+        : (dir === 'SELL'
           ? (lastM5.c < middle && m5Body >= 0.40 * m5Atr)
-          : (lastM5.c > middle && m5Body >= 0.40 * m5Atr);
+          : (lastM5.c > middle && m5Body >= 0.40 * m5Atr));
 
       if (isEntrySah) {
         if (stalePrice) {
@@ -1275,14 +1358,14 @@
           statusText = 'TL H1 LAWAN - BIAR / TUNGGU';
           statusCls = 'wait';
           reasons.push(`Tunggu TL H1 jadi Sokong atau M5 body close kuat ${dir === 'SELL' ? 'bawah' : 'atas'} Middle (${fmtPrice(pair, middle)})`);
-        } else if (expiredSetups[setupId] || progressPct > 30 || (Date.now() - signalTs) > TWO_HOURS_MS) {
+        } else if (expiredSetups[setupId] || progressPct > maxChasePct || (Date.now() - signalTs) > TWO_HOURS_MS) {
           isExpired = true;
           expiredSetups[setupId] = true;
           saveJSON(LS_KEYS.expired, expiredSetups);
           statusText = 'ENTRY EXPIRED - JANGAN KEJAR';
           statusCls = 'none';
-        } else if (rrTP2 < 2.0) {
-          statusText = `R:R TAK CUKUP (1:${rrTP2.toFixed(2)})`;
+        } else if (rrTP2 < minRR) {
+          statusText = `R:R TAK CUKUP (1:${rrTP2.toFixed(2)} < 1:${minRR.toFixed(1)})`;
           statusCls = 'wait';
         } else if (hasActive) {
           statusText = 'TRADE AKTIF BERJALAN';
@@ -1339,20 +1422,21 @@
       }
     }
 
-    function applyGoldPrice(price, source, isPaxg = false) {
-      if (!isFinite(price) || price <= 100) return;
+    function applyGoldPrice(rawPrice, source, isPaxg = false) {
+      if (!isFinite(rawPrice) || rawPrice <= 100) return;
       const m = market.GOLD;
+      const mt5Adj = Number(settings.mt5OffsetGold) || 0;
       if (isPaxg) {
-        m.paxgPrice = price;
-        m.price = price + (m.xauOffset || 0);
+        m.paxgPrice = rawPrice;
+        m.price = rawPrice + (m.xauOffset || 0) + mt5Adj;
       } else {
-        m.price = price;
+        m.price = rawPrice + mt5Adj;
         if (m.paxgPrice && isFinite(m.paxgPrice)) {
-          m.xauOffset = price - m.paxgPrice;
+          m.xauOffset = rawPrice - m.paxgPrice;
         }
         m.lastSpotCal = Date.now();
       }
-      m.liveSource = source;
+      m.liveSource = source + (mt5Adj ? ` (${mt5Adj > 0 ? '+' : ''}${mt5Adj.toFixed(2)})` : '');
       m.lastUpdate = Date.now();
       checkActiveTrade('GOLD');
     }
@@ -1365,11 +1449,77 @@
       checkActiveTrade('BTC');
     }
 
-    // Calibrate true XAU spot every 25s (avoids gold-api.com 429 rate-limit!)
+    // Twelve Data Real-Time WebSocket for true XAU/USD (uses key saved in localStorage Settings)
+    let tdWS = null;
+    let tdWsKey = '';
+    let tdWsTimer = null;
+    function ensureTwelveDataWS(force = false) {
+      const key = (settings.tdApiKey || '').trim();
+      if (!key) {
+        if (tdWS) { try { tdWS.onclose = null; tdWS.close(); } catch {} tdWS = null; tdWsKey = ''; }
+        return;
+      }
+      if (!force && tdWS && tdWsKey === key && (tdWS.readyState === WebSocket.OPEN || tdWS.readyState === WebSocket.CONNECTING)) return;
+      if (tdWsTimer) { clearTimeout(tdWsTimer); tdWsTimer = null; }
+      if (tdWS) { try { tdWS.onclose = null; tdWS.close(); } catch {} tdWS = null; }
+      tdWsKey = key;
+      try {
+        const ws = new WebSocket(`wss://ws.twelvedata.com/v1/quotes/price?apikey=${encodeURIComponent(key)}`);
+        tdWS = ws;
+        ws.onopen = () => {
+          try {
+            ws.send(JSON.stringify({ action: 'subscribe', params: { symbols: 'XAU/USD' } }));
+          } catch {}
+        };
+        ws.onmessage = (ev) => {
+          try {
+            const d = JSON.parse(ev.data);
+            if (d.event === 'price' && d.symbol === 'XAU/USD') {
+              const p = Number(d.price);
+              if (isFinite(p) && p > 100) {
+                applyGoldPrice(p, 'WS TwelveData', false);
+              }
+            }
+          } catch {}
+        };
+        ws.onclose = () => {
+          tdWS = null;
+          if ((settings.tdApiKey || '').trim() === key) {
+            tdWsTimer = setTimeout(() => ensureTwelveDataWS(false), 5000);
+          }
+        };
+        ws.onerror = () => {};
+      } catch {
+        tdWsTimer = setTimeout(() => ensureTwelveDataWS(false), 6000);
+      }
+    }
+
+    // Calibrate true XAU spot every 25s (Twelve Data / Vercel /api/xau -> fallback gold-api.com)
     async function calibrateGoldSpot(force = false) {
       const m = market.GOLD;
       const now = Date.now();
+      const tdFresh = m.lastUpdate && (now - m.lastUpdate < 8000) && m.liveSource.startsWith('WS TwelveData');
+      if (!force && tdFresh) return true;
       if (!force && (now < m.goldBackoffUntil || (m.lastSpotCal && now - m.lastSpotCal < 25000))) return false;
+
+      // 1) Twelve Data via localStorage key or Vercel proxy /api/xau
+      const key = (settings.tdApiKey || '').trim();
+      const tdUrl = key
+        ? `https://api.twelvedata.com/price?symbol=XAU/USD&apikey=${encodeURIComponent(key)}`
+        : '/api/xau?mode=price';
+      try {
+        const res = await fetchWithTimeout(tdUrl, 4000);
+        if (res.ok) {
+          const d = await res.json();
+          const p = Number(d.price);
+          if (isFinite(p) && p > 100) {
+            applyGoldPrice(p, 'Spot TwelveData', false);
+            return true;
+          }
+        }
+      } catch {}
+
+      // 2) Fallback: gold-api.com
       try {
         const res = await fetchWithTimeout('https://api.gold-api.com/price/XAU', 4000);
         if (res.status === 429) {
@@ -1547,6 +1697,27 @@
       }));
     }
 
+    async function fetchTwelveDataSeries(interval, outputsize = 120) {
+      const key = (settings.tdApiKey || '').trim();
+      const url = key
+        ? `https://api.twelvedata.com/time_series?symbol=XAU/USD&interval=${interval}&outputsize=${outputsize}&apikey=${encodeURIComponent(key)}`
+        : `/api/xau?mode=series&interval=${interval}&outputsize=${outputsize}`;
+      const res = await fetchWithTimeout(url, 6000);
+      if (!res.ok) throw new Error('TwelveData series error');
+      const d = await res.json();
+      if (!d || !Array.isArray(d.values) || d.values.length < 40) throw new Error('TwelveData values empty');
+      const mt5Adj = Number(settings.mt5OffsetGold) || 0;
+      // Twelve Data returns newest first; reverse and drop latest forming bar
+      const sorted = d.values.slice().reverse();
+      return sorted.slice(0, -1).map(v => ({
+        t: Date.parse(v.datetime.replace(' ', 'T') + 'Z') || Date.now(),
+        o: Number(v.open) + mt5Adj,
+        h: Number(v.high) + mt5Adj,
+        l: Number(v.low) + mt5Adj,
+        c: Number(v.close) + mt5Adj
+      }));
+    }
+
     async function fetchPairCandles(pair) {
       const m = market[pair];
       try {
@@ -1559,30 +1730,45 @@
           m.candles = { M5: m5, M15: m15, H1: h1 };
           m.candleSource = 'Binance';
         } else {
+          let loaded = false;
+          // 1) Try true XAU/USD candles via Twelve Data (user key or Vercel proxy)
           try {
             const [m5, m15, h1] = await Promise.all([
-              fetchBinanceKlines('PAXGUSDT', '5m', 150),
-              fetchBinanceKlines('PAXGUSDT', '15m', 150),
-              fetchBinanceKlines('PAXGUSDT', '1h', 120)
+              fetchTwelveDataSeries('5min', 120),
+              fetchTwelveDataSeries('15min', 120),
+              fetchTwelveDataSeries('1h', 90)
             ]);
-            m.candles = {
-              M5: normalizeGoldCandles(m5),
-              M15: normalizeGoldCandles(m15),
-              H1: normalizeGoldCandles(h1)
-            };
-            m.candleSource = 'PAXG Proksi (Binance)';
-          } catch {
-            const [m5, m15, h1] = await Promise.all([
-              fetchCoinbasePAXG(300),
-              fetchCoinbasePAXG(900),
-              fetchCoinbasePAXG(3600)
-            ]);
-            m.candles = {
-              M5: normalizeGoldCandles(m5),
-              M15: normalizeGoldCandles(m15),
-              H1: normalizeGoldCandles(h1)
-            };
-            m.candleSource = 'PAXG Proksi (Coinbase)';
+            m.candles = { M5: m5, M15: m15, H1: h1 };
+            m.candleSource = 'XAU/USD (TwelveData)';
+            loaded = true;
+          } catch {}
+          // 2) Fallback: PAXG proxy normalized to live GOLD price
+          if (!loaded) {
+            try {
+              const [m5, m15, h1] = await Promise.all([
+                fetchBinanceKlines('PAXGUSDT', '5m', 150),
+                fetchBinanceKlines('PAXGUSDT', '15m', 150),
+                fetchBinanceKlines('PAXGUSDT', '1h', 120)
+              ]);
+              m.candles = {
+                M5: normalizeGoldCandles(m5),
+                M15: normalizeGoldCandles(m15),
+                H1: normalizeGoldCandles(h1)
+              };
+              m.candleSource = 'PAXG Proksi (Binance)';
+            } catch {
+              const [m5, m15, h1] = await Promise.all([
+                fetchCoinbasePAXG(300),
+                fetchCoinbasePAXG(900),
+                fetchCoinbasePAXG(3600)
+              ]);
+              m.candles = {
+                M5: normalizeGoldCandles(m5),
+                M15: normalizeGoldCandles(m15),
+                H1: normalizeGoldCandles(h1)
+              };
+              m.candleSource = 'PAXG Proksi (Coinbase)';
+            }
           }
         }
         m.candleOk = m.candles.M5.length >= 40 && m.candles.M15.length >= 40 && m.candles.H1.length >= 40;
@@ -1924,10 +2110,10 @@
               </div>
               <div>
                 <div class="rr-row">
-                  <span>R:R ke TP2: <strong style="color:${ev.rrTP2 >= 2 ? '#6ee7b7' : '#fcd34d'}">1:${ev.rrTP2.toFixed(2)}</strong></span>
-                  <span>Lari ke TP1: <strong>${ev.progressPct.toFixed(0)}%</strong> (maks 30%)</span>
+                  <span>R:R ke TP2: <strong style="color:${ev.rrTP2 >= (Number(settings.minRR) || 1.5) ? '#6ee7b7' : '#fcd34d'}">1:${ev.rrTP2.toFixed(2)}</strong></span>
+                  <span>Lari ke TP1: <strong>${ev.progressPct.toFixed(0)}%</strong> (maks ${Number(settings.maxChasePct) || 50}%)</span>
                 </div>
-                <div class="prog-bar"><div class="prog-fill ${ev.progressPct > 30 ? 'expired' : ''}" style="width:${progClamped}%"></div></div>
+                <div class="prog-bar"><div class="prog-fill ${ev.progressPct > (Number(settings.maxChasePct) || 50) ? 'expired' : ''}" style="width:${progClamped}%"></div></div>
               </div>
               <div style="font-size:11px;color:var(--dim);">
                 Signal M5: ${getMYTParts(ev.signalTs).fullStr} · Tamat tempoh: ${remMin} minit lagi
@@ -2041,6 +2227,11 @@
         document.getElementById('setLotBtc').value = settings.lotBtc;
         document.getElementById('setXmaType').value = settings.xmaType;
         document.getElementById('setAtrMult').value = String(settings.atrMult);
+        document.getElementById('setMinRR').value = String(settings.minRR || 1.5);
+        document.getElementById('setMaxChase').value = String(settings.maxChasePct || 50);
+        document.getElementById('setMt5OffsetGold').value = settings.mt5OffsetGold || 0;
+        document.getElementById('setTdApiKey').value = settings.tdApiKey || '';
+        document.getElementById('setAllowCont').checked = settings.allowContinuation !== false;
         document.getElementById('setAutoBE').checked = Boolean(settings.autoBE);
       }
       if (id === 'newsModal') renderNewsList();
@@ -2055,9 +2246,16 @@
         lotBtc: Math.max(0.001, Number(document.getElementById('setLotBtc').value) || 0.01),
         xmaType: document.getElementById('setXmaType').value,
         atrMult: Number(document.getElementById('setAtrMult').value) || 1.5,
+        minRR: Number(document.getElementById('setMinRR').value) || 1.5,
+        maxChasePct: Number(document.getElementById('setMaxChase').value) || 50,
+        mt5OffsetGold: Number(document.getElementById('setMt5OffsetGold').value) || 0,
+        tdApiKey: document.getElementById('setTdApiKey').value.trim(),
+        allowContinuation: document.getElementById('setAllowCont').checked,
         autoBE: document.getElementById('setAutoBE').checked
       };
       saveJSON(LS_KEYS.settings, settings);
+      ensureTwelveDataWS(true);
+      calibrateGoldSpot(true).finally(() => fetchPairCandles('GOLD'));
       market.GOLD.eval = analyzePair('GOLD');
       market.BTC.eval = analyzePair('BTC');
       closeModal('settingsModal');
@@ -2150,6 +2348,7 @@
 
     function tickLivePrices() {
       ensureWS(false);
+      ensureTwelveDataWS(false);
       fetchGoldLive();
       fetchBtcLive();
     }
@@ -2181,6 +2380,7 @@
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         ensureWS(true);
+        ensureTwelveDataWS(true);
         fetchGoldLive();
         fetchBtcLive();
         calibrateGoldSpot(true);
@@ -2192,6 +2392,7 @@
     // Boot
     renderAll();
     ensureWS(true);
+    ensureTwelveDataWS(true);
     calibrateGoldSpot(true).finally(() => refreshAllCandles(false));
     tickLivePrices();
     setInterval(tickLivePrices, 3000);
